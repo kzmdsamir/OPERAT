@@ -1,0 +1,599 @@
+{
+  "info": {
+    "name": "EditFlow OS API",
+    "description": "Strategic Executive Dashboard API for Kazi Samir's productivity tracking system. Based on the EditFlow OS planner data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "supabaseUrl",
+      "value": "http://127.0.0.1:54321"
+    },
+    {
+      "key": "anonKey",
+      "value": "YOUR_ANON_KEY"
+    },
+    {
+      "key": "serviceKey",
+      "value": "YOUR_SERVICE_KEY"
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "value",
+        "value": "{{anonKey}}",
+        "type": "string"
+      },
+      {
+        "key": "key",
+        "value": "apikey",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Activities",
+      "item": [
+        {
+          "name": "List Activities",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/activities?category=product&limit=100&offset=0&sort=created_at&order=desc",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "product",
+                  "description": "Filter by category (product, marketing, portfolio, ai, revenue, general)"
+                },
+                {
+                  "key": "type",
+                  "value": "feature",
+                  "description": "Filter by type"
+                },
+                {
+                  "key": "start_date",
+                  "value": "2025-03-01",
+                  "description": "Start date (YYYY-MM-DD)"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2025-03-31",
+                  "description": "End date (YYYY-MM-DD)"
+                },
+                {
+                  "key": "limit",
+                  "value": "100",
+                  "description": "Max results (1-1000)"
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Pagination offset"
+                },
+                {
+                  "key": "sort",
+                  "value": "created_at",
+                  "description": "Sort field (created_at, date, category)"
+                },
+                {
+                  "key": "order",
+                  "value": "desc",
+                  "description": "Sort order (asc, desc)"
+                }
+              ]
+            },
+            "description": "Get all activities for the authenticated user. Supports filtering, pagination, and sorting."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Activity - Feature",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/activities",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"date\": \"{{$isoTimestamp}}\",\n    \"category\": \"product\",\n    \"type\": \"feature\",\n    \"value\": 1,\n    \"notes\": \"Shipped user authentication module\"\n}"
+            },
+            "description": "Log a new product feature. Categories: product, marketing, portfolio, ai, revenue, general"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Activity - Marketing Post",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/activities",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"category\": \"marketing\",\n    \"type\": \"post\",\n    \"value\": 1,\n    \"notes\": \"Build in public thread about EditFlow progress\"\n}"
+            },
+            "description": "Log a marketing content post"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Activity - Portfolio Video",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/activities",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"category\": \"portfolio\",\n    \"type\": \"video\",\n    \"value\": 1,\n    \"notes\": \"Brand video for SaaS landing page\"\n}"
+            },
+            "description": "Log a completed portfolio video"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Activity - AI Topic",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/activities",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"category\": \"ai\",\n    \"type\": \"topic\",\n    \"value\": 1,\n    \"notes\": \"RAG retrieval optimization techniques\"\n}"
+            },
+            "description": "Log an AI learning topic"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Activity - Revenue",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/activities",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"category\": \"revenue\",\n    \"type\": \"waitlist\",\n    \"value\": 1,\n    \"notes\": \"New waitlist signup from Twitter\"\n}"
+            },
+            "description": "Log revenue metrics (waitlist, beta, customer, mrr)"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Activity - Deep Work",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/activities",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"category\": \"product\",\n    \"type\": \"deep_hours\",\n    \"value\": 3,\n    \"notes\": \"2x 90-min deep work blocks on API integration\"\n}"
+            },
+            "description": "Log deep work hours"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Activity - Quick Log",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/activities",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"category\": \"product\",\n    \"type\": \"commit\",\n    \"value\": 1\n}"
+            },
+            "description": "Quick +1 log (feature, bug, commit, etc)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Activity by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/activities/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Activity UUID"
+                }
+              ]
+            },
+            "description": "Get a single activity by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Activity",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/activities/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Activity UUID"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"notes\": \"Updated notes after review\",\n    \"value\": 2\n}"
+            },
+            "description": "Update an activity's notes or value"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Activity",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/activities/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Activity UUID"
+                }
+              ]
+            },
+            "description": "Delete an activity"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Dashboard Metrics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics", "dashboard"]
+            },
+            "description": "Get aggregated dashboard metrics including KPIs, weekly trends, donut chart data, bar chart data, and 4-week heatmap."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Schedule & Planning",
+      "item": [
+        {
+          "name": "Get Weekly Schedule",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/weekly-schedule",
+              "host": ["{{baseUrl}}"],
+              "path": ["weekly-schedule"]
+            },
+            "description": "Get the 7-day rotation schedule from planner data"
+          },
+          "response": []
+        },
+        {
+          "name": "Create/Update Schedule Day",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/weekly-schedule",
+              "host": ["{{baseUrl}}"],
+              "path": ["weekly-schedule"]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"day_of_week\": 0,\n    \"day_name\": \"Monday\",\n    \"focus_domain\": \"EditFlow Core Development\",\n    \"intensity\": 5,\n    \"intensity_label\": \"HIGH INTENSITY\",\n    \"deep_work_blocks\": \"2x 90-min blocks 09:20 & 14:00\",\n    \"deliverable\": \"1 major feature shipped\",\n    \"output_metric\": \"Commits pushed\",\n    \"tools\": \"VS Code, Supabase, GitHub\",\n    \"tags\": [\"Backend API\", \"UI System\"],\n    \"objective\": \"Advance EditFlow core product\",\n    \"color\": \"#4f8fff\"\n}"
+            },
+            "description": "Create or update a schedule day"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Daily Blocks",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/daily-blocks",
+              "host": ["{{baseUrl}}"],
+              "path": ["daily-blocks"]
+            },
+            "description": "Get the daily time-block schedule (13 blocks from 08:30 to 23:30)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get KPI Targets",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/kpi-targets?domain=product",
+              "host": ["{{baseUrl}}"],
+              "path": ["kpi-targets"],
+              "query": [
+                {
+                  "key": "domain",
+                  "value": "product",
+                  "description": "Filter by domain (optional)"
+                }
+              ]
+            },
+            "description": "Get KPI targets and progress. Filter by domain or get all."
+          },
+          "response": []
+        },
+        {
+          "name": "Update KPI Target",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/kpi-targets",
+              "host": ["{{baseUrl}}"],
+              "path": ["kpi-targets"]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"id\": \"kpi-uuid\",\n    \"current_value\": 15\n}"
+            },
+            "description": "Update a KPI target's current value"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Roadmap Phases",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/roadmap-phases",
+              "host": ["{{baseUrl}}"],
+              "path": ["roadmap-phases"]
+            },
+            "description": "Get the 5-phase product roadmap (MVP Foundation → Growth Engine)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product Rules",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/product-rules",
+              "host": ["{{baseUrl}}"],
+              "path": ["product-rules"]
+            },
+            "description": "Get the 8 founder productivity rules"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Seed User Data",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/auth/seed",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "seed"]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": \"supabase-user-uuid\"\n}"
+            },
+            "description": "Seed planner data for a new user (called automatically on signup)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Example Queries",
+      "item": [
+        {
+          "name": "Weekly Summary",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/activities?start_date={{weekStart}}&category=product",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "{{weekStart}}",
+                  "description": "Start of current week"
+                },
+                {
+                  "key": "category",
+                  "value": "product",
+                  "description": "Filter to product category"
+                }
+              ]
+            },
+            "description": "Get all product activities for the current week"
+          },
+          "response": []
+        },
+        {
+          "name": "Month Overview",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/activities?start_date={{monthStart}}&end_date={{monthEnd}}&limit=500",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "{{monthStart}}",
+                  "description": "Start of current month"
+                },
+                {
+                  "key": "end_date",
+                  "value": "{{monthEnd}}",
+                  "description": "End of current month"
+                },
+                {
+                  "key": "limit",
+                  "value": "500"
+                }
+              ]
+            },
+            "description": "Get all activities for the current month"
+          },
+          "response": []
+        },
+        {
+          "name": "Bug Fixes This Week",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/activities?category=product&type=bug&start_date={{weekStart}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "product"
+                },
+                {
+                  "key": "type",
+                  "value": "bug"
+                },
+                {
+                  "key": "start_date",
+                  "value": "{{weekStart}}"
+                }
+              ]
+            },
+            "description": "Get all bug fixes for the current week"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

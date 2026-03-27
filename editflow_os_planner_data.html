@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EditFlow OS — Strategic Execution Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --bg2: #0d1220;
+    --bg3: #111827;
+    --surface: #131c2e;
+    --surface2: #1a2540;
+    --border: #1e2d47;
+    --border2: #243350;
+    --accent: #4f8fff;
+    --accent2: #7eb8ff;
+    --orange: #ff7b35;
+    --orange2: #ffaa70;
+    --green: #22d3a0;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+    --yellow: #fbbf24;
+    --text: #e2eaf8;
+    --text2: #8fa3c8;
+    --text3: #4d6488;
+    --glow: rgba(79,143,255,0.15);
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE TEXTURE OVERLAY ─────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ─── SCROLLBAR ─────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ─── NAV SIDEBAR ───────────────────────────────────── */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 220px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    z-index: 100;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-logo {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .sidebar-logo .logo-text {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .sidebar-logo .logo-sub {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 2px;
+  }
+
+  .nav-section-label {
+    font-size: 9px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 8px 20px 4px;
+    font-weight: 600;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 20px;
+    font-size: 12px;
+    color: var(--text2);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .nav-item:hover { color: var(--text); background: var(--surface); border-left-color: var(--border2); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(79,143,255,0.06); }
+  .nav-item .nav-icon { font-size: 14px; width: 18px; text-align: center; }
+
+  /* ─── MAIN LAYOUT ───────────────────────────────────── */
+  .main {
+    margin-left: 220px;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── SECTION WRAPPER ───────────────────────────────── */
+  .section {
+    padding: 60px 56px;
+    border-bottom: 1px solid var(--border);
+    max-width: 1100px;
+  }
+  .section:last-child { border-bottom: none; }
+
+  .section-label {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+  }
+
+  h1, h2, h3, h4 { font-family: var(--font-display); }
+
+  .section-title {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .section-subtitle {
+    font-size: 15px;
+    color: var(--text2);
+    margin-bottom: 36px;
+    font-weight: 400;
+  }
+
+  h3.sub-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 28px 0 12px;
+    letter-spacing: -0.3px;
+  }
+
+  h4.mini-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 18px 0 8px;
+  }
+
+  p { color: var(--text2); margin-bottom: 12px; }
+  p strong { color: var(--text); font-weight: 600; }
+
+  /* ─── COVER PAGE ────────────────────────────────────── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(79,143,255,0.12) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -150px; left: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(255,123,53,0.08) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .cover-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(79,143,255,0.1);
+    border: 1px solid rgba(79,143,255,0.25);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 11px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    letter-spacing: 1px;
+    margin-bottom: 32px;
+    width: fit-content;
+  }
+  .cover-tag::before { content: '●'; font-size: 8px; color: var(--green); animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .cover-title {
+    font-size: clamp(52px, 7vw, 88px);
+    font-weight: 800;
+    letter-spacing: -4px;
+    line-height: 0.95;
+    margin-bottom: 24px;
+  }
+  .cover-title .line1 { color: var(--text); display: block; }
+  .cover-title .line2 { color: var(--accent); display: block; }
+  .cover-title .line3 {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--border2);
+    display: block;
+  }
+
+  .cover-tagline {
+    font-size: 17px;
+    color: var(--text2);
+    max-width: 520px;
+    margin-bottom: 48px;
+    line-height: 1.6;
+  }
+
+  .cover-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 700px;
+  }
+  .cover-meta-item {
+    background: var(--surface);
+    padding: 18px 20px;
+  }
+  .cover-meta-item .label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; font-family: var(--font-mono); }
+  .cover-meta-item .value { font-size: 13px; font-weight: 600; color: var(--text); }
+
+  .cover-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,143,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,143,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  /* ─── CARDS ─────────────────────────────────────────── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: var(--border2); transform: translateY(-1px); }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .card.accent::before { background: var(--accent); }
+  .card.orange::before { background: var(--orange); }
+  .card.green::before { background: var(--green); }
+  .card.purple::before { background: var(--purple); }
+  .card.pink::before { background: var(--pink); }
+  .card.yellow::before { background: var(--yellow); }
+
+  .card-icon { font-size: 22px; margin-bottom: 10px; }
+  .card-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; font-family: var(--font-mono); }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; font-family: var(--font-display); }
+  .card p { font-size: 12px; color: var(--text2); margin: 0; line-height: 1.5; }
+
+  /* ─── BULLET LIST ───────────────────────────────────── */
+  .bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .bullet-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+  .bullet-list li::before {
+    content: '▸';
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 11px;
+  }
+  .bullet-list li strong { color: var(--text); font-weight: 600; }
+
+  /* ─── TWO COLUMN LAYOUT ─────────────────────────────── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+  /* ─── TIMELINE ──────────────────────────────────────── */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 8px; bottom: 8px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), var(--border));
+  }
+  .timeline-item { position: relative; margin-bottom: 28px; }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -21px; top: 7px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79,143,255,0.2);
+  }
+  .timeline-item .phase-label {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 2px;
+  }
+  .timeline-item h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    font-family: var(--font-display);
+  }
+  .timeline-item p { font-size: 12.5px; color: var(--text2); margin: 0; line-height: 1.6; }
+
+  /* ─── DAY CARDS ─────────────────────────────────────── */
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .day-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .day-name {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .day-focus {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  .day-intensity {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+  .intensity-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border2);
+  }
+  .intensity-dot.filled { background: var(--accent); }
+  .day-body { padding: 16px 20px; }
+  .day-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .day-metric-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .day-metric-box .dm-label { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; font-family: var(--font-mono); margin-bottom: 4px; }
+  .day-metric-box .dm-val { font-size: 12px; color: var(--text); font-weight: 600; line-height: 1.3; }
+
+  /* ─── KPI TABLE ─────────────────────────────────────── */
+  .kpi-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+  .kpi-table th {
+    text-align: left;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+  .kpi-table td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+  }
+  .kpi-table tr:last-child td { border-bottom: none; }
+  .kpi-table tr:hover td { background: var(--surface); }
+  .kpi-table td:first-child { color: var(--text); font-weight: 500; }
+  .kpi-table td.num { font-family: var(--font-mono); color: var(--accent); }
+
+  /* ─── PROGRESS BAR ──────────────────────────────────── */
+  .progress-item { margin-bottom: 16px; }
+  .progress-meta { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .progress-label { font-size: 13px; color: var(--text); font-weight: 500; }
+  .progress-val { font-size: 11px; font-family: var(--font-mono); color: var(--text3); }
+  .progress-track {
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    position: relative;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 4px;
+    border-radius: 2px;
+    box-shadow: 0 0 6px currentColor;
+    background: inherit;
+  }
+
+  /* ─── RULE CARD ─────────────────────────────────────── */
+  .rule-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .rule-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 7px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .rule-text { font-size: 13.5px; color: var(--text2); }
+  .rule-text strong { color: var(--text); }
+
+  /* ─── BADGE ─────────────────────────────────────────── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    padding: 3px 9px;
+    border-radius: 100px;
+    font-weight: 500;
+    border: 1px solid;
+  }
+  .badge-blue { color: var(--accent); border-color: rgba(79,143,255,0.3); background: rgba(79,143,255,0.08); }
+  .badge-orange { color: var(--orange); border-color: rgba(255,123,53,0.3); background: rgba(255,123,53,0.08); }
+  .badge-green { color: var(--green); border-color: rgba(34,211,160,0.3); background: rgba(34,211,160,0.08); }
+  .badge-purple { color: var(--purple); border-color: rgba(167,139,250,0.3); background: rgba(167,139,250,0.08); }
+  .badge-yellow { color: var(--yellow); border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.08); }
+
+  /* ─── OUTCOME BOXES ─────────────────────────────────── */
+  .outcome-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .outcome-box {
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .outcome-box.day30 { background: linear-gradient(135deg, rgba(79,143,255,0.12), rgba(79,143,255,0.04)); border: 1px solid rgba(79,143,255,0.25); }
+  .outcome-box.day60 { background: linear-gradient(135deg, rgba(255,123,53,0.12), rgba(255,123,53,0.04)); border: 1px solid rgba(255,123,53,0.25); }
+  .outcome-box.day90 { background: linear-gradient(135deg, rgba(34,211,160,0.12), rgba(34,211,160,0.04)); border: 1px solid rgba(34,211,160,0.25); }
+  .outcome-box .day-num { font-size: 42px; font-weight: 800; font-family: var(--font-display); letter-spacing: -3px; opacity: 0.3; margin-bottom: 6px; }
+  .outcome-box.day30 .day-num { color: var(--accent); }
+  .outcome-box.day60 .day-num { color: var(--orange); }
+  .outcome-box.day90 .day-num { color: var(--green); }
+  .outcome-box h4 { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 12px; font-family: var(--font-display); }
+
+  /* ─── DIVIDER ───────────────────────────────────────── */
+  .divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+  /* ─── CALLOUT BOX ───────────────────────────────────── */
+  .callout {
+    background: rgba(79,143,255,0.07);
+    border: 1px solid rgba(79,143,255,0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 20px 0;
+  }
+  .callout.orange {
+    background: rgba(255,123,53,0.07);
+    border-color: rgba(255,123,53,0.2);
+    border-left-color: var(--orange);
+  }
+  .callout.green {
+    background: rgba(34,211,160,0.07);
+    border-color: rgba(34,211,160,0.2);
+    border-left-color: var(--green);
+  }
+  .callout p { margin: 0; font-size: 13.5px; color: var(--text2); }
+  .callout .callout-title { font-size: 11px; font-family: var(--font-mono); color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; font-weight: 600; }
+  .callout.orange .callout-title { color: var(--orange); }
+  .callout.green .callout-title { color: var(--green); }
+
+  /* ===================== CHARTS ====================== */
+
+  /* ─── WEEKLY BAR CHART ───────────────────────────── */
+  .chart-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    font-family: var(--font-display);
+    margin-bottom: 4px;
+  }
+  .chart-sub { font-size: 11px; color: var(--text3); margin-bottom: 24px; font-family: var(--font-mono); }
+
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 160px;
+    padding-bottom: 32px;
+    position: relative;
+  }
+  .bar-chart::after {
+    content: '';
+    position: absolute;
+    bottom: 32px; left: 0; right: 0;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .bar-fill {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    transition: height 1s cubic-bezier(0.16, 1, 0.3, 1);
+    min-width: 32px;
+  }
+  .bar-fill:hover { opacity: 0.85; }
+  .bar-fill .bar-tooltip {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text);
+    white-space: nowrap;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .bar-fill:hover .bar-tooltip { opacity: 1; }
+  .bar-day { font-size: 10px; font-family: var(--font-mono); color: var(--text3); position: absolute; bottom: 10px; }
+  .bar-label { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ─── WEEKLY TIMELINE ────────────────────────────── */
+  .week-timeline {
+    display: flex;
+    gap: 0;
+    height: 72px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .wt-segment {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    position: relative;
+    cursor: default;
+    transition: filter 0.2s;
+  }
+  .wt-segment:hover { filter: brightness(1.15); }
+  .wt-segment + .wt-segment::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 15%; bottom: 15%;
+    width: 1px;
+    background: rgba(0,0,0,0.3);
+  }
+  .wt-icon { font-size: 18px; }
+  .wt-day { font-size: 9px; font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.5px; }
+  .wt-focus { font-size: 8px; opacity: 0.75; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ─── DAILY TIMELINE ─────────────────────────────── */
+  .daily-timeline { position: relative; margin-bottom: 24px; }
+  .dt-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .dt-time {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text3);
+    width: 50px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .dt-bar-wrap { flex: 1; }
+  .dt-bar {
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+    position: relative;
+    overflow: hidden;
+  }
+  .dt-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(255,255,255,0.06), transparent);
+    border-radius: inherit;
+  }
+  .dt-intensity {
+    font-size: 9px;
+    font-family: var(--font-mono);
+    padding: 2px 7px;
+    border-radius: 100px;
+    background: rgba(0,0,0,0.25);
+    margin-left: auto;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── ENERGY CURVE ───────────────────────────────── */
+  .energy-curve-wrap { position: relative; height: 160px; margin-bottom: 8px; }
+  .energy-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+  }
+
+  /* ─── PYRAMID ────────────────────────────────────── */
+  .pyramid-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 24px 0;
+  }
+  .pyramid-level {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    font-family: var(--font-display);
+    letter-spacing: -0.3px;
+    height: 44px;
+    position: relative;
+  }
+  .pyramid-level::after {
+    content: '↓';
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--text3);
+  }
+  .pyramid-level:last-child::after { display: none; }
+
+  /* ─── FLYWHEEL ───────────────────────────────────── */
+  .flywheel-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 24px 0;
+  }
+  .fw-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .fw-circle {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    border: 2px solid;
+    position: relative;
+  }
+  .fw-label { font-size: 10px; font-family: var(--font-mono); color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+  .fw-arrow {
+    font-size: 18px;
+    color: var(--border2);
+    margin: 0 6px;
+    align-self: center;
+    margin-top: -20px;
+  }
+
+  /* ─── HEATMAP ────────────────────────────────────── */
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: 60px repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 20px;
+  }
+  .hm-label { font-size: 9px; font-family: var(--font-mono); color: var(--text3); display: flex; align-items: center; }
+  .hm-day-label { font-size: 9px; font-family: var(--font-mono); color: var(--text3); text-align: center; padding-bottom: 4px; }
+  .hm-cell {
+    height: 28px;
+    border-radius: 4px;
+    border: 1px solid rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-family: var(--font-mono);
+    color: rgba(255,255,255,0.5);
+    cursor: default;
+    transition: transform 0.1s;
+  }
+  .hm-cell:hover { transform: scale(1.05); }
+
+  /* ─── 30 DAY GRAPH ───────────────────────────────── */
+  .progress-graph { height: 80px; display: flex; align-items: flex-end; gap: 3px; margin: 16px 0 8px; }
+  .pg-bar {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    min-width: 8px;
+    transition: height 0.8s ease;
+    position: relative;
+  }
+  .pg-bar:hover { opacity: 0.8; }
+
+  /* ─── INFO ROW ───────────────────────────────────── */
+  .info-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 10px 0 16px;
+  }
+
+  /* ─── TAG ────────────────────────────────────────── */
+  .tag {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text3);
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+  }
+
+  /* ─── FOOTER ─────────────────────────────────────── */
+  .footer {
+    padding: 32px 56px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1100px;
+  }
+  .footer-text { font-size: 11px; color: var(--text3); font-family: var(--font-mono); }
+
+  /* ─── PRINT BUTTON ───────────────────────────────── */
+  .print-btn {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 20px rgba(79,143,255,0.35);
+    transition: all 0.2s;
+  }
+  .print-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+
+  /* ─── ANIMATION ──────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-up { animation: fadeUp 0.6s ease both; }
+
+  .section-number {
+    font-size: 72px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: var(--border);
+    letter-spacing: -4px;
+    line-height: 1;
+    margin-bottom: -10px;
+    user-select: none;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    .section { padding: 40px 24px; }
+    .two-col, .three-col, .outcome-grid { grid-template-columns: 1fr; }
+    .day-grid { grid-template-columns: 1fr 1fr; }
+    .cover { padding: 40px 24px; }
+    .cover-meta-grid { grid-template-columns: 1fr 1fr; }
+    .footer { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">EditFlow OS</div>
+    <div class="logo-sub">Strategic Execution Report</div>
+  </div>
+
+  <div class="nav-section-label">Foundation</div>
+  <a href="#cover" class="nav-item active"><span class="nav-icon">⬡</span> Cover</a>
+  <a href="#philosophy" class="nav-item"><span class="nav-icon">🧠</span> Philosophy</a>
+  <a href="#master-plan" class="nav-item"><span class="nav-icon">🗺</span> 90-Day Plan</a>
+
+  <div class="nav-section-label">Execution</div>
+  <a href="#weekly" class="nav-item"><span class="nav-icon">📅</span> Weekly System</a>
+  <a href="#daily" class="nav-item"><span class="nav-icon">⏱</span> Daily Blueprint</a>
+  <a href="#roadmap" class="nav-item"><span class="nav-icon">🚀</span> Product Roadmap</a>
+
+  <div class="nav-section-label">Growth</div>
+  <a href="#ai-learning" class="nav-item"><span class="nav-icon">🤖</span> AI Learning</a>
+  <a href="#marketing" class="nav-item"><span class="nav-icon">📣</span> Marketing Engine</a>
+  <a href="#portfolio" class="nav-item"><span class="nav-icon">🎬</span> Portfolio</a>
+
+  <div class="nav-section-label">Tracking</div>
+  <a href="#kpi" class="nav-item"><span class="nav-icon">📊</span> KPI Dashboard</a>
+  <a href="#review" class="nav-item"><span class="nav-icon">🔄</span> Weekly Review</a>
+  <a href="#productivity" class="nav-item"><span class="nav-icon">⚡</span> Productivity</a>
+
+  <div class="nav-section-label">Visuals</div>
+  <a href="#pyramid" class="nav-item"><span class="nav-icon">△</span> Exec Pyramid</a>
+  <a href="#flywheel" class="nav-item"><span class="nav-icon">🔁</span> Flywheel</a>
+  <a href="#outcomes" class="nav-item"><span class="nav-icon">🏆</span> Outcomes</a>
+
+  <div class="nav-section-label">Charts</div>
+  <a href="#charts" class="nav-item"><span class="nav-icon">📈</span> Visual Charts</a>
+  <a href="#heatmap" class="nav-item"><span class="nav-icon">🟦</span> Heatmap</a>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 0: COVER                          -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section cover" id="cover">
+  <div class="cover-grid-bg"></div>
+
+  <div class="cover-tag">EDITFLOW OS v1.0 · Q2 2025</div>
+
+  <div class="cover-title animate-up">
+    <span class="line1">STRATEGIC</span>
+    <span class="line2">EXECUTION</span>
+    <span class="line3">REPORT</span>
+  </div>
+
+  <div class="cover-tagline animate-up">
+    An investor-grade, founder-level execution system for building EditFlow SaaS, growing Creator AI Lab, and shipping at full velocity — alone.
+  </div>
+
+  <div class="cover-meta-grid animate-up">
+    <div class="cover-meta-item">
+      <div class="label">Founder</div>
+      <div class="value">Kazi Samir</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Product</div>
+      <div class="value">EditFlow SaaS</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Brand</div>
+      <div class="value">Creator AI Lab</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Horizon</div>
+      <div class="value">90 Days</div>
+    </div>
+  </div>
+
+  <div style="margin-top: 48px; display: flex; gap: 10px; flex-wrap: wrap;">
+    <span class="badge badge-blue">🔨 Build</span>
+    <span class="badge badge-orange">📣 Market</span>
+    <span class="badge badge-green">🤖 AI/RAG</span>
+    <span class="badge badge-purple">🎬 Portfolio</span>
+    <span class="badge badge-yellow">📈 Grow</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 1: PHILOSOPHY                     -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="philosophy">
+  <div class="section-number">01</div>
+  <div class="section-label">Section 01</div>
+  <h2 class="section-title">Founder Execution<br>Philosophy</h2>
+  <p class="section-subtitle">The mental operating system behind every decision, day, and sprint.</p>
+
+  <div class="card-grid">
+    <div class="card accent">
+      <div class="card-icon">🎯</div>
+      <div class="card-label">Core Principle</div>
+      <div class="card-title">One Main Focus Daily</div>
+      <p>Every day has a single primary objective. Diffuse effort produces diffuse results. Concentrated execution wins.</p>
+    </div>
+    <div class="card orange">
+      <div class="card-icon">🔄</div>
+      <div class="card-label">Rotation Model</div>
+      <div class="card-title">Domain Rotation</div>
+      <p>Rotate between Product, Portfolio, Marketing, AI, and Content to prevent burnout and ensure balanced progress.</p>
+    </div>
+    <div class="card green">
+      <div class="card-icon">🧠</div>
+      <div class="card-label">Cognitive Science</div>
+      <div class="card-title">Load Management</div>
+      <p>Align heavy cognitive tasks to morning peak. Shift lighter output work to afternoon. Never stack two hard domains.</p>
+    </div>
+    <div class="card purple">
+      <div class="card-icon">🛡</div>
+      <div class="card-label">Anti-Burnout</div>
+      <div class="card-title">Sustainable Cadence</div>
+      <p>Sunday is sacred review time — not catch-up time. Rest is strategic. Light Saturdays prevent late-week collapse.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h3 class="sub-title">Deep Work Model</h3>
+  <div class="callout">
+    <div class="callout-title">Cal Newport Protocol — Adapted for Solo Founders</div>
+    <p>Two 90-minute deep work blocks per day, separated by a midday reset. No notifications. No context switches. Phone on Do Not Disturb. Each block has a defined input and required output before the session ends.</p>
+  </div>
+
+  <h3 class="sub-title">High-Leverage Work Prioritization</h3>
+  <ul class="bullet-list">
+    <li><strong>Tier 1 — Ship:</strong> Shipping code, publishing content, recording videos. These compound directly into revenue and audience.</li>
+    <li><strong>Tier 2 — Build:</strong> Architecture decisions, funnel design, AI learning. These multiply future output speed.</li>
+    <li><strong>Tier 3 — Support:</strong> Bug fixes, documentation, outreach. Important but scheduled — never interrupt Tier 1.</li>
+    <li><strong>Tier 4 — Admin:</strong> Messages, planning, review. Evening-only. Never during peak cognitive hours.</li>
+  </ul>
+
+  <h3 class="sub-title">Anti-Burnout Strategy</h3>
+  <div class="two-col">
+    <ul class="bullet-list">
+      <li>Maximum 2 high-intensity domains per week</li>
+      <li>One light day per week (Saturday: Integration)</li>
+      <li>No work after 11:30 PM — protect sleep as performance</li>
+      <li>Weekly review replaces reactive planning</li>
+    </ul>
+    <ul class="bullet-list">
+      <li>Rotate creative vs logical work across days</li>
+      <li>Celebrate weekly shipping — dopamine loops matter</li>
+      <li>Cap outreach to defined batches, never open loop</li>
+      <li>30-minute walk minimum — non-negotiable daily reset</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 2: 90-DAY MASTER PLAN             -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="master-plan">
+  <div class="section-number">02</div>
+  <div class="section-label">Section 02</div>
+  <h2 class="section-title">90-Day Strategic<br>Master Plan</h2>
+  <p class="section-subtitle">Month-by-month milestone breakdown across all five domains.</p>
+
+  <div class="two-col">
+    <div>
+      <h4 class="mini-title">🔨 Product Development</h4>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="phase-label">Days 1–30</div>
+          <h4>Foundation</h4>
+          <p>Project dashboard, client system, video task workflow, user auth, basic DB schema. Ship internal V0.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="phase-label">Days 31–60</div>
+          <h4>AI Integration</h4>
+          <p>AI rewrite engine, prompt engineering layer, RAG-backed suggestions, smart automation hooks.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="phase-label">Days 61–90</div>
+          <h4>Collaboration + Scale</h4>
+          <p>Team workspace, file sharing, comments, analytics, public beta launch, onboarding flow.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h4 class="mini-title">🤖 AI Learning</h4>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="phase-label">Days 1–30</div>
+          <h4>RAG Foundations</h4>
+          <p>Embeddings, vector DB, chunking strategies, LLM prompt structure, retrieval architecture.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="phase-label">Days 31–60</div>
+          <h4>Integration Engineering</h4>
+          <p>Implement RAG inside EditFlow, build automation pipelines, fine-tune prompts for editor workflows.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="phase-label">Days 61–90</div>
+          <h4>AI System Design</h4>
+          <p>Agentic workflows, multi-step AI tasks, AI recommendation engine for video projects.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top: 8px;">
+    <div>
+      <h4 class="mini-title">📣 Marketing Milestones</h4>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="phase-label">Days 1–30</div>
+          <h4>Brand Foundation</h4>
+          <p>Creator AI Lab identity, landing page live, first 7 posts, build in public thread begun.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="phase-label">Days 31–60</div>
+          <h4>Content Engine</h4>
+          <p>Daily posting cadence, SaaS demo video series, funnel system live, email list begun.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="phase-label">Days 61–90</div>
+          <h4>Lead Generation</h4>
+          <p>50+ outreach conversations, waitlist with 100+ signups, first beta user acquisition.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h4 class="mini-title">🎬 Portfolio + Revenue</h4>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="phase-label">Days 1–30</div>
+          <h4>Portfolio Build</h4>
+          <p>5 portfolio edits, 2 case studies, showreel v1 draft, EditFlow explainer video v1.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="phase-label">Days 31–60</div>
+          <h4>Showcase + Monetize</h4>
+          <p>10+ portfolio videos, first freelance inquiry, EditFlow beta launched with pricing page.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="phase-label">Days 61–90</div>
+          <h4>First Revenue</h4>
+          <p>First paying EditFlow user OR first paid editing client. Revenue milestone: $1 earned.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 3: WEEKLY ROTATION SYSTEM         -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="weekly">
+  <div class="section-number">03</div>
+  <div class="section-label">Section 03</div>
+  <h2 class="section-title">Weekly Rotation<br>System</h2>
+  <p class="section-subtitle">7 days, 7 distinct domains. Structured variety prevents burnout and ensures compound progress.</p>
+
+  <!-- MON -->
+  <div class="day-card">
+    <div class="day-header" style="background: rgba(79,143,255,0.06);">
+      <div>
+        <div class="day-name" style="color: var(--accent);">Monday</div>
+        <div class="day-focus">EditFlow Core Development</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="day-intensity">
+          <div class="intensity-dot filled"></div><div class="intensity-dot filled"></div><div class="intensity-dot filled"></div><div class="intensity-dot filled"></div><div class="intensity-dot filled"></div>
+        </div>
+        <span class="badge badge-blue">HIGH INTENSITY</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <p style="font-size:13px;margin-bottom:14px;"><strong>Objective:</strong> Advance EditFlow's core product — architecture, features, and backend logic. This is the highest-leverage day of the week. Guard it ferociously.</p>
+      <div class="day-grid">
+        <div class="day-metric-box">
+          <div class="dm-label">Deep Work</div>
+          <div class="dm-val">2× 90-min blocks<br>09:20 & 14:00</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Deliverable</div>
+          <div class="dm-val">1 major feature shipped or core architecture advanced</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Output Metric</div>
+          <div class="dm-val">Commits pushed + feature documented</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Tools</div>
+          <div class="dm-val">VS Code, Supabase, Figma, GitHub, Cursor AI</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="tag">Backend API</span><span class="tag">UI System</span><span class="tag">DB Schema</span><span class="tag">Auth Flow</span><span class="tag">Feature Logic</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TUE -->
+  <div class="day-card">
+    <div class="day-header" style="background: rgba(167,139,250,0.06);">
+      <div>
+        <div class="day-name" style="color: var(--purple);">Tuesday</div>
+        <div class="day-focus">Video Editing Portfolio</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="day-intensity">
+          <div class="intensity-dot filled" style="background:var(--purple)"></div><div class="intensity-dot filled" style="background:var(--purple)"></div><div class="intensity-dot filled" style="background:var(--purple)"></div><div class="intensity-dot"></div><div class="intensity-dot"></div>
+        </div>
+        <span class="badge badge-purple">MEDIUM INTENSITY</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <p style="font-size:13px;margin-bottom:14px;"><strong>Objective:</strong> Create portfolio-grade video edits that demonstrate technical skill and creative vision. This day builds your proof of expertise and generates shareable content simultaneously.</p>
+      <div class="day-grid">
+        <div class="day-metric-box">
+          <div class="dm-label">Deep Work</div>
+          <div class="dm-val">1× 90-min edit session<br>09:20 AM</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Deliverable</div>
+          <div class="dm-val">1–2 portfolio videos completed and rendered</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Output Metric</div>
+          <div class="dm-val">Uploaded to portfolio + shared</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Tools</div>
+          <div class="dm-val">Premiere Pro, DaVinci, After Effects, YouTube</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="tag">Client-style Edits</span><span class="tag">Before/After</span><span class="tag">Showreel</span><span class="tag">Case Study</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- WED -->
+  <div class="day-card">
+    <div class="day-header" style="background: rgba(255,123,53,0.06);">
+      <div>
+        <div class="day-name" style="color: var(--orange);">Wednesday</div>
+        <div class="day-focus">Marketing & Funnel</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="day-intensity">
+          <div class="intensity-dot filled" style="background:var(--orange)"></div><div class="intensity-dot filled" style="background:var(--orange)"></div><div class="intensity-dot filled" style="background:var(--orange)"></div><div class="intensity-dot"></div><div class="intensity-dot"></div>
+        </div>
+        <span class="badge badge-orange">MEDIUM INTENSITY</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <p style="font-size:13px;margin-bottom:14px;"><strong>Objective:</strong> Build the audience acquisition machine. Position EditFlow, improve the funnel, publish content, and do targeted outreach. Marketing is the oxygen of any SaaS.</p>
+      <div class="day-grid">
+        <div class="day-metric-box">
+          <div class="dm-label">Deep Work</div>
+          <div class="dm-val">1× 90-min funnel/content block</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Deliverable</div>
+          <div class="dm-val">1 post published, funnel improvement, 10 outreach</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Output Metric</div>
+          <div class="dm-val">Impressions, replies, link clicks, signups</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Tools</div>
+          <div class="dm-val">Twitter/X, LinkedIn, Framer, ConvertKit, Notion</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="tag">Positioning</span><span class="tag">Landing Page</span><span class="tag">Content Post</span><span class="tag">Outreach</span><span class="tag">Email List</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- THU -->
+  <div class="day-card">
+    <div class="day-header" style="background: rgba(34,211,160,0.06);">
+      <div>
+        <div class="day-name" style="color: var(--green);">Thursday</div>
+        <div class="day-focus">AI Learning & RAG</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="day-intensity">
+          <div class="intensity-dot filled" style="background:var(--green)"></div><div class="intensity-dot filled" style="background:var(--green)"></div><div class="intensity-dot filled" style="background:var(--green)"></div><div class="intensity-dot filled" style="background:var(--green)"></div><div class="intensity-dot"></div>
+        </div>
+        <span class="badge badge-green">DEEP LEARNING</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <p style="font-size:13px;margin-bottom:14px;"><strong>Objective:</strong> Invest in your AI technical moat. Every concept learned compounds into EditFlow's AI features. Document everything — your learning logs become content too.</p>
+      <div class="day-grid">
+        <div class="day-metric-box">
+          <div class="dm-label">Deep Work</div>
+          <div class="dm-val">2× 90-min study/build blocks</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Deliverable</div>
+          <div class="dm-val">1 learning summary + 1 prototype/test</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Output Metric</div>
+          <div class="dm-val">Notes pages + code experiment pushed</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Tools</div>
+          <div class="dm-val">LangChain, Pinecone, OpenAI API, Python, Notion</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="tag">RAG Research</span><span class="tag">AI Testing</span><span class="tag">Automation</span><span class="tag">Integration Planning</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FRI -->
+  <div class="day-card">
+    <div class="day-header" style="background: rgba(244,114,182,0.06);">
+      <div>
+        <div class="day-name" style="color: var(--pink);">Friday</div>
+        <div class="day-focus">SaaS Explainer Content</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="day-intensity">
+          <div class="intensity-dot filled" style="background:var(--pink)"></div><div class="intensity-dot filled" style="background:var(--pink)"></div><div class="intensity-dot filled" style="background:var(--pink)"></div><div class="intensity-dot filled" style="background:var(--pink)"></div><div class="intensity-dot"></div>
+        </div>
+        <span class="badge" style="color:var(--pink);border-color:rgba(244,114,182,0.3);background:rgba(244,114,182,0.08)">CREATIVE</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <p style="font-size:13px;margin-bottom:14px;"><strong>Objective:</strong> Produce EditFlow demo and explainer content. This is the bridge between what you build and what the world sees. Every video is a sales asset that works 24/7.</p>
+      <div class="day-grid">
+        <div class="day-metric-box">
+          <div class="dm-label">Deep Work</div>
+          <div class="dm-val">1× 90-min record/edit block</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Deliverable</div>
+          <div class="dm-val">1 explainer or demo video, scripted and published</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Output Metric</div>
+          <div class="dm-val">Video published + engagement tracked</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Tools</div>
+          <div class="dm-val">Screen recorder, Premiere, Descript, YouTube</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAT -->
+  <div class="day-card">
+    <div class="day-header" style="background: rgba(251,191,36,0.06);">
+      <div>
+        <div class="day-name" style="color: var(--yellow);">Saturday</div>
+        <div class="day-focus">Integration & Optimization</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="day-intensity">
+          <div class="intensity-dot filled" style="background:var(--yellow)"></div><div class="intensity-dot filled" style="background:var(--yellow)"></div><div class="intensity-dot"></div><div class="intensity-dot"></div><div class="intensity-dot"></div>
+        </div>
+        <span class="badge badge-yellow">LIGHT–MEDIUM</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <p style="font-size:13px;margin-bottom:14px;"><strong>Objective:</strong> Connect the dots. Fix what's broken. Improve UX. Integrate modules built during the week. This is glue day — low cognitive pressure, high polish output.</p>
+      <div class="day-grid">
+        <div class="day-metric-box">
+          <div class="dm-label">Deep Work</div>
+          <div class="dm-val">1× 60-min integration session</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Deliverable</div>
+          <div class="dm-val">Stability improvements + UX fixes</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Output Metric</div>
+          <div class="dm-val">Bugs resolved + performance improvements</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Tools</div>
+          <div class="dm-val">GitHub Issues, Chrome DevTools, Sentry</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUN -->
+  <div class="day-card">
+    <div class="day-header" style="background: rgba(79,143,255,0.04);">
+      <div>
+        <div class="day-name" style="color: var(--text2);">Sunday</div>
+        <div class="day-focus">Strategy & Planning</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="day-intensity">
+          <div class="intensity-dot filled"></div><div class="intensity-dot"></div><div class="intensity-dot"></div><div class="intensity-dot"></div><div class="intensity-dot"></div>
+        </div>
+        <span class="badge" style="color:var(--text3);border-color:var(--border);background:var(--bg2)">LOW INTENSITY</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <p style="font-size:13px;margin-bottom:14px;"><strong>Objective:</strong> Review, reflect, re-aim. Audit the week's KPIs. Write next week's priorities. Recharge. The Sunday review is what separates reactive founders from strategic operators.</p>
+      <div class="day-grid">
+        <div class="day-metric-box">
+          <div class="dm-label">Focus Time</div>
+          <div class="dm-val">60–90 min review + planning session</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Deliverable</div>
+          <div class="dm-val">Weekly report + next week plan</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Output Metric</div>
+          <div class="dm-val">KPIs logged + priorities set</div>
+        </div>
+        <div class="day-metric-box">
+          <div class="dm-label">Tools</div>
+          <div class="dm-val">Notion, journal, spreadsheet tracker</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 4: DAILY EXECUTION BLUEPRINT      -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="daily">
+  <div class="section-number">04</div>
+  <div class="section-label">Section 04</div>
+  <h2 class="section-title">Daily Execution<br>Blueprint</h2>
+  <p class="section-subtitle">Your cognitive performance architecture — matched to biology, not guesswork.</p>
+
+  <div class="daily-timeline">
+
+    <div class="dt-row">
+      <div class="dt-time">08:30</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#1a2540,#1e2d47);width:30%">
+          ☀ Wake + Water + 5-min intent setting
+          <span class="dt-intensity">RAMP UP</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-row">
+      <div class="dt-time">09:00</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#1a3060,#1a2f60);width:35%">
+          📋 Daily Planning (20 min) — Top 3 tasks locked
+          <span class="dt-intensity">FOCUS</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-row">
+      <div class="dt-time">09:20</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#1e3a7a,#1e50a8);width:100%">
+          🧠 DEEP WORK BLOCK 1 — Primary domain (coding / editing / AI)
+          <span class="dt-intensity">PEAK COGNITIVE</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-row">
+      <div class="dt-time">10:50</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#1a2540,#131c2e);width:20%">
+          ☕ Break — Walk / stretch / no screens
+          <span class="dt-intensity">RESET</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-row">
+      <div class="dt-time">11:10</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#1e4a40,#1e5a48);width:75%">
+          📤 Output + Document — Commit code / render / post
+          <span class="dt-intensity">HIGH</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-row">
+      <div class="dt-time">12:00</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#3a2010,#4a2a15);width:60%">
+          📣 Outreach + Marketing Post (30 min batch)
+          <span class="dt-intensity">MEDIUM</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-row">
+      <div class="dt-time">12:30</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#131c2e,#0d1220);width:30%">
+          🍽 Lunch + Rest — Zero screens. Full break.
+          <span class="dt-intensity">RECOVERY</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-row">
+      <div class="dt-time">14:00</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#1e3a7a,#1a3566);width:95%">
+          🔥 DEEP WORK BLOCK 2 — Secondary domain task
+          <span class="dt-intensity">HIGH</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-row">
+      <div class="dt-time">15:30</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#1e4050,#1a3848);width:55%">
+          🎬 Content Creation — Portfolio upload / dev post / SaaS clip
+          <span class="dt-intensity">MEDIUM</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-row">
+      <div class="dt-time">16:30</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#1a2030,#131c2e);width:40%">
+          🔧 Light tasks — Bug fixes / reply messages
+          <span class="dt-intensity">LOW</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-row">
+      <div class="dt-time">19:30</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#1a2040,#111827);width:35%">
+          📦 Evening work — Small tasks / tomorrow prep
+          <span class="dt-intensity">LIGHT</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-row">
+      <div class="dt-time">22:30</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#1e3050,#1a2848);width:65%">
+          🤖 AI / RAG Strategic Learning — Research + notes
+          <span class="dt-intensity">STRATEGIC</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-row">
+      <div class="dt-time">23:30</div>
+      <div class="dt-bar-wrap">
+        <div class="dt-bar" style="background:linear-gradient(90deg,#0d1220,#080c14);width:25%">
+          🌙 Wind down — Journal / reflect / sleep
+          <span class="dt-intensity">REST</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 20px;">
+    <div class="callout-title">Psychological Reasoning</div>
+    <p>Morning cortisol peak (8–11 AM) enables highest executive function. This is reserved for your most complex creative work — coding, architecture, editing. Never waste this window on email. Afternoon block targets secondary domains when mental energy is sufficient but not peak. Evening is admin only — never let reactive tasks steal morning potential.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 5: PRODUCT ROADMAP                -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="roadmap">
+  <div class="section-number">05</div>
+  <div class="section-label">Section 05</div>
+  <h2 class="section-title">EditFlow Product<br>Roadmap</h2>
+  <p class="section-subtitle">Five-phase architecture from zero to scalable SaaS.</p>
+
+  <div class="card-grid">
+    <div class="card accent">
+      <div class="card-label">Phase 1 · Days 1–18</div>
+      <div class="card-title">MVP Foundation</div>
+      <ul class="bullet-list" style="margin:0">
+        <li>Project dashboard</li>
+        <li>Client management system</li>
+        <li>Video task workflow</li>
+        <li>User auth + DB schema</li>
+        <li>Basic UI shell</li>
+      </ul>
+    </div>
+    <div class="card green">
+      <div class="card-label">Phase 2 · Days 19–36</div>
+      <div class="card-title">AI Integration</div>
+      <ul class="bullet-list" style="margin:0">
+        <li>AI rewrite engine</li>
+        <li>Script suggestions (RAG)</li>
+        <li>Smart brief generator</li>
+        <li>Prompt engineering layer</li>
+        <li>Automation hooks</li>
+      </ul>
+    </div>
+    <div class="card purple">
+      <div class="card-label">Phase 3 · Days 37–54</div>
+      <div class="card-title">Collaboration</div>
+      <ul class="bullet-list" style="margin:0">
+        <li>Team workspace</li>
+        <li>Comments + feedback</li>
+        <li>File sharing + cloud</li>
+        <li>Client approval portal</li>
+        <li>Notification system</li>
+      </ul>
+    </div>
+    <div class="card orange">
+      <div class="card-label">Phase 4 · Days 55–72</div>
+      <div class="card-title">SaaS Scaling</div>
+      <ul class="bullet-list" style="margin:0">
+        <li>Billing + pricing page</li>
+        <li>Onboarding flow</li>
+        <li>Analytics dashboard</li>
+        <li>Performance optimization</li>
+        <li>Public beta launch</li>
+      </ul>
+    </div>
+    <div class="card pink" style="grid-column: span 2;">
+      <div class="card-label">Phase 5 · Days 73–90</div>
+      <div class="card-title">Growth Engine</div>
+      <ul class="bullet-list" style="margin:0">
+        <li>AI recommendations engine (learns from user behavior)</li>
+        <li>Referral system + in-product virality</li>
+        <li>Advanced analytics + usage insights</li>
+        <li>API access for power users</li>
+        <li>Affiliate / partner program foundation</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 6: AI LEARNING ROADMAP            -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="ai-learning">
+  <div class="section-number">06</div>
+  <div class="section-label">Section 06</div>
+  <h2 class="section-title">AI Learning<br>Roadmap</h2>
+  <p class="section-subtitle">From RAG fundamentals to deploying AI features inside EditFlow.</p>
+
+  <div class="two-col">
+    <div>
+      <h3 class="sub-title">RAG Learning Path</h3>
+      <ul class="bullet-list">
+        <li><strong>Week 1–2:</strong> Embeddings, vector similarity, tokenization basics</li>
+        <li><strong>Week 3–4:</strong> Vector DBs (Pinecone / Chroma), chunking strategies</li>
+        <li><strong>Week 5–6:</strong> Retrieval pipelines, LLM chaining with LangChain</li>
+        <li><strong>Week 7–8:</strong> Contextual compression, hybrid search</li>
+        <li><strong>Week 9–12:</strong> Production RAG, evaluation, latency optimization</li>
+      </ul>
+
+      <h3 class="sub-title">Prompt Engineering</h3>
+      <ul class="bullet-list">
+        <li>System prompts, few-shot, chain-of-thought</li>
+        <li>Structured output (JSON schema, tool calling)</li>
+        <li>Prompt templates for editing workflow use cases</li>
+        <li>A/B testing prompt variants for quality</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="sub-title">Automation Building</h3>
+      <ul class="bullet-list">
+        <li>Python automation scripts for editing workflows</li>
+        <li>Webhook integrations with EditFlow backend</li>
+        <li>AI-triggered task creation from briefs</li>
+        <li>Scheduled content idea generation</li>
+      </ul>
+
+      <h3 class="sub-title">AI → EditFlow Integration</h3>
+      <ul class="bullet-list">
+        <li><strong>Phase 1:</strong> AI brief summarizer (paste client brief → structured tasks)</li>
+        <li><strong>Phase 2:</strong> Script rewrite suggestions based on style guides</li>
+        <li><strong>Phase 3:</strong> RAG knowledge base per project for consistency</li>
+        <li><strong>Phase 4:</strong> AI assistant trained on editor's past work patterns</li>
+      </ul>
+
+      <div class="callout green" style="margin-top: 16px;">
+        <div class="callout-title">Learning → Shipping Rule</div>
+        <p>Every AI concept learned on Thursday must have a working prototype or integration plan committed to by end of day. No pure theory days — always connect to EditFlow.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 7: MARKETING CONTENT ENGINE       -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="marketing">
+  <div class="section-number">07</div>
+  <div class="section-label">Section 07</div>
+  <h2 class="section-title">Marketing Content<br>Engine</h2>
+  <p class="section-subtitle">A systematic machine that turns your daily work into daily audience growth.</p>
+
+  <div class="three-col">
+    <div class="card accent">
+      <div class="card-icon">📅</div>
+      <div class="card-title">Daily Content Plan</div>
+      <ul class="bullet-list" style="margin:0;font-size:12px">
+        <li>Dev progress screenshot</li>
+        <li>SaaS lesson or tip</li>
+        <li>Editing showcase clip</li>
+        <li>AI concept explained</li>
+      </ul>
+    </div>
+    <div class="card orange">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Weekly Mix</div>
+      <ul class="bullet-list" style="margin:0;font-size:12px">
+        <li>2× Dev build videos</li>
+        <li>2× SaaS tips posts</li>
+        <li>1× Portfolio showcase</li>
+        <li>1× AI learning share</li>
+        <li>1× Founder personal post</li>
+      </ul>
+    </div>
+    <div class="card green">
+      <div class="card-icon">🌐</div>
+      <div class="card-title">Platform Strategy</div>
+      <ul class="bullet-list" style="margin:0;font-size:12px">
+        <li>Twitter/X: Build in public</li>
+        <li>LinkedIn: SaaS + AI content</li>
+        <li>YouTube: Tutorials + demos</li>
+        <li>Instagram: Portfolio edits</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sub-title">Audience Growth Loop</h3>
+  <div class="callout">
+    <div class="callout-title">Build in Public Strategy</div>
+    <p><strong>Post the process, not just the product.</strong> Share daily dev logs, behind-the-scenes of editing, AI experiments, failures and wins. Authentic founder content compounds faster than polished brand content. The question "what did you ship today?" is your daily anchor.</p>
+  </div>
+
+  <h3 class="sub-title">Build in Public Content Formula</h3>
+  <div class="two-col">
+    <ul class="bullet-list">
+      <li><strong>Monday:</strong> "What I'm building this week" — EditFlow feature reveal</li>
+      <li><strong>Tuesday:</strong> Before/after editing transformation video</li>
+      <li><strong>Wednesday:</strong> "The mistake I made and what I learned"</li>
+      <li><strong>Thursday:</strong> AI concept demystified in 60 seconds</li>
+    </ul>
+    <ul class="bullet-list">
+      <li><strong>Friday:</strong> EditFlow feature demo or walkthrough</li>
+      <li><strong>Saturday:</strong> Progress update — what shipped this week</li>
+      <li><strong>Sunday:</strong> Weekly metrics thread — transparent founder report</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 8: PORTFOLIO STRATEGY             -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="portfolio">
+  <div class="section-number">08</div>
+  <div class="section-label">Section 08</div>
+  <h2 class="section-title">Video Portfolio<br>Strategy</h2>
+  <p class="section-subtitle">Your portfolio is your proof. It sells your editing skills and EditFlow simultaneously.</p>
+
+  <div class="two-col">
+    <div>
+      <h3 class="sub-title">Portfolio Structure (10 Videos)</h3>
+      <ul class="bullet-list">
+        <li><strong>3× Showreel clips</strong> — Best edits, music-driven, high energy</li>
+        <li><strong>2× Client-style brand videos</strong> — Fictional client, real quality</li>
+        <li><strong>2× Tutorial edits</strong> — Show your technique, build authority</li>
+        <li><strong>2× EditFlow demo edits</strong> — Made using EditFlow workflow</li>
+        <li><strong>1× Documentary short</strong> — Storytelling showcase</li>
+      </ul>
+
+      <h3 class="sub-title">SaaS Explainer Structure</h3>
+      <ul class="bullet-list">
+        <li>0–5s: Hook — problem statement</li>
+        <li>5–20s: Agitation — the pain clearly shown</li>
+        <li>20–45s: Solution — EditFlow demo</li>
+        <li>45–70s: Key features highlight</li>
+        <li>70–90s: CTA — sign up / waitlist</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="sub-title">Case Study Creation</h3>
+      <ul class="bullet-list">
+        <li>Define fictional client + brief</li>
+        <li>Show pre-edit raw footage or assets</li>
+        <li>Document the editing process</li>
+        <li>Show final polished output</li>
+        <li>Write up results and decisions</li>
+      </ul>
+
+      <h3 class="sub-title">90-Day Portfolio Targets</h3>
+      <div class="card accent" style="margin-top: 12px;">
+        <div class="card-label">By Day 90</div>
+        <div class="card-title">Portfolio Milestone</div>
+        <ul class="bullet-list" style="margin:0;font-size:12px">
+          <li>10+ completed portfolio videos</li>
+          <li>2 detailed case studies</li>
+          <li>1 showreel (final version)</li>
+          <li>1 EditFlow demo video series</li>
+          <li>Portfolio website live</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 9: KPI DASHBOARD                  -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="kpi">
+  <div class="section-number">09</div>
+  <div class="section-label">Section 09</div>
+  <h2 class="section-title">KPI Dashboard</h2>
+  <p class="section-subtitle">Measure what matters. Track weekly. Adjust monthly.</p>
+
+  <div class="two-col">
+    <div>
+      <h4 class="mini-title">🔨 Product Development KPIs</h4>
+      <table class="kpi-table">
+        <tr><th>Metric</th><th>Weekly Target</th><th>90-Day Goal</th></tr>
+        <tr><td>Features shipped</td><td class="num">1–2</td><td class="num">36+</td></tr>
+        <tr><td>Bugs resolved</td><td class="num">3–5</td><td class="num">60+</td></tr>
+        <tr><td>UI screens built</td><td class="num">1</td><td class="num">12+</td></tr>
+        <tr><td>Code commits</td><td class="num">10+</td><td class="num">360+</td></tr>
+        <tr><td>AI features integrated</td><td class="num">0.5</td><td class="num">6+</td></tr>
+      </table>
+
+      <h4 class="mini-title">📣 Marketing KPIs</h4>
+      <table class="kpi-table">
+        <tr><th>Metric</th><th>Weekly Target</th><th>90-Day Goal</th></tr>
+        <tr><td>Posts published</td><td class="num">7</td><td class="num">90+</td></tr>
+        <tr><td>Followers gained</td><td class="num">20+</td><td class="num">300+</td></tr>
+        <tr><td>Outreach sent</td><td class="num">10</td><td class="num">130+</td></tr>
+        <tr><td>Email signups</td><td class="num">5+</td><td class="num">100+</td></tr>
+        <tr><td>Demo video views</td><td class="num">—</td><td class="num">1,000+</td></tr>
+      </table>
+    </div>
+    <div>
+      <h4 class="mini-title">🎬 Portfolio KPIs</h4>
+      <table class="kpi-table">
+        <tr><th>Metric</th><th>Weekly Target</th><th>90-Day Goal</th></tr>
+        <tr><td>Videos completed</td><td class="num">1–2</td><td class="num">10+</td></tr>
+        <tr><td>Case studies</td><td class="num">0.25</td><td class="num">2</td></tr>
+        <tr><td>Showreel versions</td><td class="num">—</td><td class="num">1 final</td></tr>
+        <tr><td>Portfolio site views</td><td class="num">—</td><td class="num">500+</td></tr>
+      </table>
+
+      <h4 class="mini-title">🤖 AI Learning KPIs</h4>
+      <table class="kpi-table">
+        <tr><th>Metric</th><th>Weekly Target</th><th>90-Day Goal</th></tr>
+        <tr><td>AI concepts studied</td><td class="num">2–3</td><td class="num">30+</td></tr>
+        <tr><td>RAG experiments</td><td class="num">1</td><td class="num">12+</td></tr>
+        <tr><td>Automation built</td><td class="num">0.5</td><td class="num">6+</td></tr>
+        <tr><td>Learning notes pages</td><td class="num">3+</td><td class="num">40+</td></tr>
+      </table>
+
+      <div class="card green" style="margin-top: 12px;">
+        <div class="card-label">Revenue KPI</div>
+        <div class="card-title">First Dollar Target</div>
+        <p>Day 90 Goal: First paying customer acquired via EditFlow beta OR first paid editing client from portfolio.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 10: WEEKLY REVIEW                 -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="review">
+  <div class="section-number">10</div>
+  <div class="section-label">Section 10</div>
+  <h2 class="section-title">Weekly Review<br>System</h2>
+  <p class="section-subtitle">Sunday's most important 90 minutes. The review is where strategy lives.</p>
+
+  <div class="three-col">
+    <div class="card accent">
+      <div class="card-icon">🏗</div>
+      <div class="card-title">What I Built</div>
+      <ul class="bullet-list" style="margin:0;font-size:12px">
+        <li>Features shipped this week</li>
+        <li>Portfolio edits completed</li>
+        <li>Explainer videos created</li>
+        <li>System or automation built</li>
+      </ul>
+    </div>
+    <div class="card green">
+      <div class="card-icon">🧠</div>
+      <div class="card-title">What I Learned</div>
+      <ul class="bullet-list" style="margin:0;font-size:12px">
+        <li>AI / RAG concepts mastered</li>
+        <li>Business lessons from the week</li>
+        <li>Mistakes and corrections</li>
+        <li>Research synthesized</li>
+      </ul>
+    </div>
+    <div class="card orange">
+      <div class="card-icon">📣</div>
+      <div class="card-title">What I Posted</div>
+      <ul class="bullet-list" style="margin:0;font-size:12px">
+        <li>Videos published</li>
+        <li>Social posts sent</li>
+        <li>Outreach completed</li>
+        <li>Engagement received</li>
+      </ul>
+    </div>
+    <div class="card purple">
+      <div class="card-icon">⬆</div>
+      <div class="card-title">What I Improved</div>
+      <ul class="bullet-list" style="margin:0;font-size:12px">
+        <li>UI / UX improvements</li>
+        <li>Process optimizations</li>
+        <li>Workflow refinements</li>
+        <li>System upgrades</li>
+      </ul>
+    </div>
+    <div class="card pink">
+      <div class="card-icon">📊</div>
+      <div class="card-title">KPI Snapshot</div>
+      <ul class="bullet-list" style="margin:0;font-size:12px">
+        <li>Features shipped: __</li>
+        <li>Followers gained: __</li>
+        <li>Videos created: __</li>
+        <li>AI concepts: __</li>
+      </ul>
+    </div>
+    <div class="card yellow">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Next Week Focus</div>
+      <ul class="bullet-list" style="margin:0;font-size:12px">
+        <li>Primary domain priority</li>
+        <li>Feature to ship next</li>
+        <li>Content to create</li>
+        <li>One bold experiment</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 11: PRODUCTIVITY SYSTEM           -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="productivity">
+  <div class="section-number">11</div>
+  <div class="section-label">Section 11</div>
+  <h2 class="section-title">Advanced Productivity<br>System</h2>
+  <p class="section-subtitle">The execution discipline that separates shipping founders from planning founders.</p>
+
+  <div class="rule-card">
+    <div class="rule-num">R01</div>
+    <div class="rule-text"><strong>One Primary Focus Daily.</strong> Every day has a single domain. You are a full-stack founder but you are not a full-stack manager. Single-threading wins.</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-num">R02</div>
+    <div class="rule-text"><strong>Deep Work Blocks Are Sacred.</strong> Phone off. Notifications silenced. No tab switching. A 90-minute block broken in the first 20 minutes produces near-zero output.</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-num">R03</div>
+    <div class="rule-text"><strong>Task Batching Over Reactive Response.</strong> Outreach in batches of 10. Messages answered in two windows (12:30 and 7:30). Email once per day. Never in real-time.</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-num">R04</div>
+    <div class="rule-text"><strong>Ship Before You Polish.</strong> A feature shipped at 80% is infinitely more valuable than a feature at 95% that isn't live. Feedback loops only activate on shipped work.</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-num">R05</div>
+    <div class="rule-text"><strong>Content Is a Byproduct, Not an Addition.</strong> Screenshot your code. Record your editing session. Post your AI experiment. Your work generates content — you don't need separate content creation time.</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-num">R06</div>
+    <div class="rule-text"><strong>Measure Output, Not Hours.</strong> The KPI is "What shipped today?" — never "How many hours did I work?" Effort without output is invisible to the market.</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-num">R07</div>
+    <div class="rule-text"><strong>Weekly Review Is Non-Negotiable.</strong> The Sunday review is a board meeting with yourself. Miss it once and you'll drift for two weeks. Hold it sacred.</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-num">R08</div>
+    <div class="rule-text"><strong>Context Switches Kill Productivity.</strong> Switching from coding to editing to marketing in one morning produces none of them at full quality. Domains have whole days, not hours.</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 12: EXECUTION PYRAMID             -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="pyramid">
+  <div class="section-number">12</div>
+  <div class="section-label">Section 12</div>
+  <h2 class="section-title">Execution Pyramid</h2>
+  <p class="section-subtitle">Every task you execute should trace back to the vision at the top.</p>
+
+  <div class="pyramid-wrap">
+    <div class="pyramid-level" style="width:180px;background:linear-gradient(135deg,rgba(79,143,255,0.2),rgba(79,143,255,0.08));border:1px solid rgba(79,143,255,0.3);">
+      🌟 VISION
+    </div>
+    <div class="pyramid-level" style="width:260px;background:linear-gradient(135deg,rgba(34,211,160,0.15),rgba(34,211,160,0.06));border:1px solid rgba(34,211,160,0.25);">
+      🗺 STRATEGY
+    </div>
+    <div class="pyramid-level" style="width:340px;background:linear-gradient(135deg,rgba(255,123,53,0.15),rgba(255,123,53,0.06));border:1px solid rgba(255,123,53,0.25);">
+      📅 WEEKLY FOCUS
+    </div>
+    <div class="pyramid-level" style="width:420px;background:linear-gradient(135deg,rgba(167,139,250,0.15),rgba(167,139,250,0.06));border:1px solid rgba(167,139,250,0.25);">
+      ⏱ DAILY TASKS
+    </div>
+    <div class="pyramid-level" style="width:500px;background:linear-gradient(135deg,rgba(30,40,70,0.8),rgba(20,30,55,0.8));border:1px solid var(--border2);">
+      ⚡ EXECUTION BLOCKS
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 8px;">
+    <div class="callout-title">The Alignment Test</div>
+    <p>Before starting any task, ask: "Does this task connect to my daily focus, which connects to my weekly domain, which connects to my 90-day strategy, which connects to my vision?" If the chain breaks — it goes to the parking lot, not today's list.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 13: GROWTH FLYWHEEL               -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="flywheel">
+  <div class="section-number">13</div>
+  <div class="section-label">Section 13</div>
+  <h2 class="section-title">Growth Flywheel<br>Model</h2>
+  <p class="section-subtitle">Once spinning, this flywheel becomes self-accelerating. Your job is to keep it moving.</p>
+
+  <div class="flywheel-wrap">
+    <div class="fw-node">
+      <div class="fw-circle" style="background:rgba(79,143,255,0.1);border-color:rgba(79,143,255,0.4);">🔨</div>
+      <div class="fw-label">BUILD</div>
+    </div>
+    <div class="fw-arrow">→</div>
+    <div class="fw-node">
+      <div class="fw-circle" style="background:rgba(244,114,182,0.1);border-color:rgba(244,114,182,0.4);">📣</div>
+      <div class="fw-label">CONTENT</div>
+    </div>
+    <div class="fw-arrow">→</div>
+    <div class="fw-node">
+      <div class="fw-circle" style="background:rgba(251,191,36,0.1);border-color:rgba(251,191,36,0.4);">👥</div>
+      <div class="fw-label">AUDIENCE</div>
+    </div>
+    <div class="fw-arrow">→</div>
+    <div class="fw-node">
+      <div class="fw-circle" style="background:rgba(34,211,160,0.1);border-color:rgba(34,211,160,0.4);">🚀</div>
+      <div class="fw-label">USERS</div>
+    </div>
+    <div class="fw-arrow">→</div>
+    <div class="fw-node">
+      <div class="fw-circle" style="background:rgba(255,123,53,0.1);border-color:rgba(255,123,53,0.4);">💬</div>
+      <div class="fw-label">FEEDBACK</div>
+    </div>
+    <div class="fw-arrow">→</div>
+    <div class="fw-node">
+      <div class="fw-circle" style="background:rgba(167,139,250,0.1);border-color:rgba(167,139,250,0.4);">⬆</div>
+      <div class="fw-label">IMPROVE</div>
+    </div>
+  </div>
+
+  <div class="callout green" style="margin-top:8px;">
+    <div class="callout-title">Flywheel Activation</div>
+    <p>The flywheel starts slowly. Weeks 1–4 feel like nothing is happening. By week 8, compounding sets in. By week 12, posts get shared, users find you organically, and each build creates content that creates audience that creates users that fund better builds. Stay consistent through the slow start.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 14: LONG TERM OUTCOMES            -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="outcomes">
+  <div class="section-number">14</div>
+  <div class="section-label">Section 14</div>
+  <h2 class="section-title">Long-Term<br>Outcomes</h2>
+  <p class="section-subtitle">What this system produces if you execute with discipline and consistency.</p>
+
+  <div class="outcome-grid">
+    <div class="outcome-box day30">
+      <div class="day-num">30</div>
+      <h4>By Day 30</h4>
+      <ul class="bullet-list">
+        <li>EditFlow MVP internal V0 live</li>
+        <li>5 portfolio videos published</li>
+        <li>Creator AI Lab brand established</li>
+        <li>7+ social posts published</li>
+        <li>RAG foundations studied</li>
+        <li>Landing page live</li>
+        <li>First 50 Twitter followers</li>
+      </ul>
+    </div>
+    <div class="outcome-box day60">
+      <div class="day-num">60</div>
+      <h4>By Day 60</h4>
+      <ul class="bullet-list">
+        <li>AI features integrated in EditFlow</li>
+        <li>10+ portfolio videos complete</li>
+        <li>2 case studies documented</li>
+        <li>Email list: 50+ subscribers</li>
+        <li>50+ outreach conversations</li>
+        <li>Daily posting cadence locked</li>
+        <li>First beta user or inquiry</li>
+      </ul>
+    </div>
+    <div class="outcome-box day90">
+      <div class="day-num">90</div>
+      <h4>By Day 90</h4>
+      <ul class="bullet-list">
+        <li>EditFlow public beta launched</li>
+        <li>Showreel v1 final published</li>
+        <li>First paying user or client</li>
+        <li>100+ email list</li>
+        <li>300+ social followers</li>
+        <li>Clear AI technical moat built</li>
+        <li>Full execution system proven</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 15: VISUAL CHARTS                 -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="charts">
+  <div class="section-number">15</div>
+  <div class="section-label">Section 15 — Visual Charts</div>
+  <h2 class="section-title">Visual Planning<br>Elements</h2>
+  <p class="section-subtitle">Data-driven execution visualization — your strategic dashboard at a glance.</p>
+
+  <!-- WEEKLY BAR CHART -->
+  <div class="chart-container">
+    <div class="chart-title">Weekly Workload Distribution</div>
+    <div class="chart-sub">INTENSITY SCALE: 1 = LOW · 5 = HIGH</div>
+    <div class="bar-chart" id="weeklyBar">
+      <!-- JS will render bars -->
+    </div>
+    <div style="display:flex;justify-content:space-around;margin-top:4px;">
+      <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3);">MON<br><span style="color:var(--accent)">Dev</span></span>
+      <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3);">TUE<br><span style="color:var(--purple)">Edit</span></span>
+      <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3);">WED<br><span style="color:var(--orange)">Mktg</span></span>
+      <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3);">THU<br><span style="color:var(--green)">AI</span></span>
+      <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3);">FRI<br><span style="color:var(--pink)">Video</span></span>
+      <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3);">SAT<br><span style="color:var(--yellow)">Integ</span></span>
+      <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3);">SUN<br><span style="color:var(--text3)">Plan</span></span>
+    </div>
+  </div>
+
+  <!-- WEEKLY TIMELINE -->
+  <div class="chart-container">
+    <div class="chart-title">Weekly Focus Visual Timeline</div>
+    <div class="chart-sub">HORIZONTAL DOMAIN FLOW · COLOR CODED BY CATEGORY</div>
+    <div class="week-timeline">
+      <div class="wt-segment" style="background:linear-gradient(180deg,rgba(79,143,255,0.25),rgba(79,143,255,0.1))">
+        <div class="wt-icon">🔨</div>
+        <div class="wt-day" style="color:var(--accent)">MON</div>
+        <div class="wt-focus" style="color:rgba(79,143,255,0.7)">DEV</div>
+      </div>
+      <div class="wt-segment" style="background:linear-gradient(180deg,rgba(167,139,250,0.25),rgba(167,139,250,0.1))">
+        <div class="wt-icon">🎬</div>
+        <div class="wt-day" style="color:var(--purple)">TUE</div>
+        <div class="wt-focus" style="color:rgba(167,139,250,0.7)">EDIT</div>
+      </div>
+      <div class="wt-segment" style="background:linear-gradient(180deg,rgba(255,123,53,0.25),rgba(255,123,53,0.1))">
+        <div class="wt-icon">📣</div>
+        <div class="wt-day" style="color:var(--orange)">WED</div>
+        <div class="wt-focus" style="color:rgba(255,123,53,0.7)">MKTG</div>
+      </div>
+      <div class="wt-segment" style="background:linear-gradient(180deg,rgba(34,211,160,0.25),rgba(34,211,160,0.1))">
+        <div class="wt-icon">🤖</div>
+        <div class="wt-day" style="color:var(--green)">THU</div>
+        <div class="wt-focus" style="color:rgba(34,211,160,0.7)">AI</div>
+      </div>
+      <div class="wt-segment" style="background:linear-gradient(180deg,rgba(244,114,182,0.25),rgba(244,114,182,0.1))">
+        <div class="wt-icon">🎥</div>
+        <div class="wt-day" style="color:var(--pink)">FRI</div>
+        <div class="wt-focus" style="color:rgba(244,114,182,0.7)">VIDEO</div>
+      </div>
+      <div class="wt-segment" style="background:linear-gradient(180deg,rgba(251,191,36,0.25),rgba(251,191,36,0.1))">
+        <div class="wt-icon">🔧</div>
+        <div class="wt-day" style="color:var(--yellow)">SAT</div>
+        <div class="wt-focus" style="color:rgba(251,191,36,0.7)">INTEG</div>
+      </div>
+      <div class="wt-segment" style="background:linear-gradient(180deg,rgba(100,120,160,0.15),rgba(80,100,140,0.07))">
+        <div class="wt-icon">🧭</div>
+        <div class="wt-day" style="color:var(--text2)">SUN</div>
+        <div class="wt-focus" style="color:rgba(140,163,200,0.6)">PLAN</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <span class="badge badge-blue">🔨 Development</span>
+      <span class="badge badge-purple">🎬 Editing</span>
+      <span class="badge badge-orange">📣 Marketing</span>
+      <span class="badge badge-green">🤖 AI/RAG</span>
+      <span class="badge" style="color:var(--pink);border-color:rgba(244,114,182,0.3);background:rgba(244,114,182,0.08)">🎥 Video</span>
+      <span class="badge badge-yellow">🔧 Integration</span>
+    </div>
+  </div>
+
+  <!-- ENERGY CURVE -->
+  <div class="chart-container">
+    <div class="chart-title">Daily Mental Energy Curve</div>
+    <div class="chart-sub">COGNITIVE PERFORMANCE THROUGHOUT THE DAY</div>
+    <div class="energy-curve-wrap">
+      <svg viewBox="0 0 800 140" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+        <defs>
+          <linearGradient id="energyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(79,143,255,0.4)"/>
+            <stop offset="100%" stop-color="rgba(79,143,255,0.02)"/>
+          </linearGradient>
+          <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#2a4580"/>
+            <stop offset="25%" stop-color="#4f8fff"/>
+            <stop offset="45%" stop-color="#4f8fff"/>
+            <stop offset="55%" stop-color="#ff7b35"/>
+            <stop offset="65%" stop-color="#22d3a0"/>
+            <stop offset="80%" stop-color="#1a3060"/>
+            <stop offset="100%" stop-color="#4f8fff"/>
+          </linearGradient>
+        </defs>
+        <!-- Grid lines -->
+        <line x1="0" y1="110" x2="800" y2="110" stroke="rgba(79,143,255,0.1)" stroke-width="1"/>
+        <line x1="0" y1="70" x2="800" y2="70" stroke="rgba(79,143,255,0.06)" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="30" x2="800" y2="30" stroke="rgba(79,143,255,0.06)" stroke-width="1" stroke-dasharray="4,4"/>
+        <!-- Energy fill -->
+        <path d="M0,105 C30,100 60,95 100,50 C130,20 150,12 200,10 C240,10 260,15 290,55 C310,75 330,105 360,108 C390,110 410,90 450,60 C470,45 490,35 520,42 C550,50 570,90 600,100 C630,108 650,105 680,85 C710,68 730,45 760,30 C780,22 795,15 800,12 L800,130 L0,130 Z" fill="url(#energyGrad)"/>
+        <!-- Energy line -->
+        <path d="M0,105 C30,100 60,95 100,50 C130,20 150,12 200,10 C240,10 260,15 290,55 C310,75 330,105 360,108 C390,110 410,90 450,60 C470,45 490,35 520,42 C550,50 570,90 600,100 C630,108 650,105 680,85 C710,68 730,45 760,30 C780,22 795,15 800,12" fill="none" stroke="url(#lineGrad)" stroke-width="2.5"/>
+        <!-- Peak markers -->
+        <circle cx="200" cy="10" r="4" fill="#4f8fff"/>
+        <text x="200" y="6" text-anchor="middle" font-size="8" fill="#4f8fff" font-family="JetBrains Mono">PEAK 1</text>
+        <circle cx="450" cy="60" r="4" fill="#22d3a0"/>
+        <text x="450" y="56" text-anchor="middle" font-size="8" fill="#22d3a0" font-family="JetBrains Mono">PEAK 2</text>
+        <circle cx="760" cy="30" r="4" fill="#a78bfa"/>
+        <text x="760" y="26" text-anchor="middle" font-size="8" fill="#a78bfa" font-family="JetBrains Mono">NIGHT</text>
+        <!-- Dip marker -->
+        <circle cx="360" cy="108" r="3" fill="#ff7b35"/>
+        <text x="360" y="124" text-anchor="middle" font-size="8" fill="#ff7b35" font-family="JetBrains Mono">LUNCH DIP</text>
+        <!-- Y axis labels -->
+        <text x="8" y="113" font-size="8" fill="rgba(100,120,160,0.6)" font-family="JetBrains Mono">LOW</text>
+        <text x="8" y="73" font-size="8" fill="rgba(100,120,160,0.6)" font-family="JetBrains Mono">MED</text>
+        <text x="8" y="33" font-size="8" fill="rgba(100,120,160,0.6)" font-family="JetBrains Mono">HIGH</text>
+      </svg>
+    </div>
+    <div class="energy-label-row">
+      <span>8:30 AM</span>
+      <span>9:20</span>
+      <span>11:00</span>
+      <span>12:30</span>
+      <span>2:00 PM</span>
+      <span>4:30</span>
+      <span>7:30</span>
+      <span>10:30</span>
+    </div>
+  </div>
+
+  <!-- 30-DAY PROGRESS GRAPH -->
+  <div class="chart-container">
+    <div class="chart-title">30-Day Progress Graph — Week-by-Week Build</div>
+    <div class="chart-sub">CUMULATIVE OUTPUT GROWTH · ALL DOMAINS</div>
+    <div class="progress-graph" id="progressGraph"></div>
+    <div style="display:flex;justify-content:space-around;margin-top:6px;">
+      <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3);">WEEK 1<br><span style="color:var(--accent)">Foundation</span></span>
+      <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3);">WEEK 2<br><span style="color:var(--green)">Build</span></span>
+      <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3);">WEEK 3<br><span style="color:var(--orange)">Publish</span></span>
+      <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3);">WEEK 4<br><span style="color:var(--pink)">Growth</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  SECTION 16: HEATMAP + PROGRESS BARS       -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="heatmap">
+  <div class="section-number">16</div>
+  <div class="section-label">Section 16 — Heatmap</div>
+  <h2 class="section-title">Productivity Heatmap<br>& Progress Tracker</h2>
+  <p class="section-subtitle">Visual representation of your high-performance zones and execution progress.</p>
+
+  <!-- HEATMAP -->
+  <div class="chart-container">
+    <div class="chart-title">Weekly Productivity Heatmap</div>
+    <div class="chart-sub">TASK INTENSITY BY DAY AND TIME BLOCK</div>
+    <div class="heatmap-grid" id="heatmapGrid"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap;">
+      <span style="font-size:10px;font-family:var(--font-mono);color:var(--text3);">INTENSITY:</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="width:14px;height:14px;border-radius:3px;background:rgba(79,143,255,0.08)"></div>
+        <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3)">REST</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="width:14px;height:14px;border-radius:3px;background:rgba(79,143,255,0.25)"></div>
+        <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3)">LIGHT</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="width:14px;height:14px;border-radius:3px;background:rgba(79,143,255,0.5)"></div>
+        <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3)">MEDIUM</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="width:14px;height:14px;border-radius:3px;background:rgba(79,143,255,0.85)"></div>
+        <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3)">HIGH</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="width:14px;height:14px;border-radius:3px;background:#4f8fff"></div>
+        <span style="font-size:9px;font-family:var(--font-mono);color:var(--text3)">PEAK DEEP WORK</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS BARS -->
+  <div class="chart-container">
+    <div class="chart-title">Execution Progress Dashboard</div>
+    <div class="chart-sub">90-DAY TARGET COMPLETION TRACKING (WEEK 4 SNAPSHOT)</div>
+
+    <div class="two-col">
+      <div>
+        <div class="progress-item">
+          <div class="progress-meta">
+            <span class="progress-label">🔨 Product Features Shipped</span>
+            <span class="progress-val">8 / 36 target</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:22%;background:var(--accent);color:var(--accent)"></div>
+          </div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-meta">
+            <span class="progress-label">🎬 Portfolio Videos</span>
+            <span class="progress-val">4 / 10 target</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:40%;background:var(--purple);color:var(--purple)"></div>
+          </div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-meta">
+            <span class="progress-label">🤖 AI Concepts Studied</span>
+            <span class="progress-val">7 / 30 target</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:23%;background:var(--green);color:var(--green)"></div>
+          </div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-meta">
+            <span class="progress-label">📣 Posts Published</span>
+            <span class="progress-val">28 / 90 target</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:31%;background:var(--orange);color:var(--orange)"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="progress-item">
+          <div class="progress-meta">
+            <span class="progress-label">👥 Followers Gained</span>
+            <span class="progress-val">62 / 300 target</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:21%;background:var(--pink);color:var(--pink)"></div>
+          </div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-meta">
+            <span class="progress-label">📧 Email Signups</span>
+            <span class="progress-val">18 / 100 target</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:18%;background:var(--yellow);color:var(--yellow)"></div>
+          </div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-meta">
+            <span class="progress-label">🔧 RAG Experiments</span>
+            <span class="progress-val">3 / 12 target</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:25%;background:var(--green);color:var(--green)"></div>
+          </div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-meta">
+            <span class="progress-label">🏆 Revenue Target</span>
+            <span class="progress-val">$0 / $1 (Day 90)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:5%;background:var(--accent);color:var(--accent)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-text">EditFlow OS · Strategic Execution Report · Kazi Samir · Creator AI Lab</div>
+  <div class="footer-text">Generated 2025 · Confidential Founder Document</div>
+</div>
+
+</main>
+
+<!-- PRINT BUTTON -->
+<button class="print-btn" onclick="window.print()">⊞ Save as PDF</button>
+
+<script>
+// ─── Weekly Bar Chart ─────────────────────────
+const days = [
+  { day:'Mon', label:'Dev',     val:5, color:'#4f8fff' },
+  { day:'Tue', label:'Editing', val:3, color:'#a78bfa' },
+  { day:'Wed', label:'Mktg',    val:3, color:'#ff7b35' },
+  { day:'Thu', label:'AI',      val:4, color:'#22d3a0' },
+  { day:'Fri', label:'Video',   val:4, color:'#f472b6' },
+  { day:'Sat', label:'Integ',   val:2, color:'#fbbf24' },
+  { day:'Sun', label:'Plan',    val:1, color:'#4d6488'  }
+];
+
+const barContainer = document.getElementById('weeklyBar');
+const maxH = 120;
+
+days.forEach(d => {
+  const col = document.createElement('div');
+  col.className = 'bar-col';
+
+  const labelEl = document.createElement('div');
+  labelEl.className = 'bar-label';
+  labelEl.style.cssText = `color:${d.color};font-size:9px;font-family:var(--font-mono);margin-bottom:2px`;
+  labelEl.textContent = `${d.val}/5`;
+
+  const fill = document.createElement('div');
+  fill.className = 'bar-fill';
+  fill.style.cssText = `height:${(d.val/5)*maxH}px;background:linear-gradient(to top, ${d.color}80, ${d.color});box-shadow:0 0 12px ${d.color}40;`;
+
+  const tip = document.createElement('div');
+  tip.className = 'bar-tooltip';
+  tip.textContent = `${d.day}: ${d.label}`;
+  fill.appendChild(tip);
+
+  col.appendChild(labelEl);
+  col.appendChild(fill);
+  barContainer.appendChild(col);
+});
+
+// ─── 30-Day Progress Graph ─────────────────────
+const pgContainer = document.getElementById('progressGraph');
+const week1Colors = ['#2a3a60','#2d3f6a','#304470','#334975','#36507c','#3a5585','#3e5a8e'];
+const week2Colors = ['#3e6a8e','#3e739e','#3e7aaa','#3e80b5','#3e87c0','#3e8ec8','#3e95d0'];
+const week3Colors = ['#22703a','#228040','#22904a','#22a052','#22b05c','#22c066','#22d070'];
+const week4Colors = ['#8a3a8a','#9a3a9a','#aa3aaa','#bb44bb','#cc55cc','#dd66dd','#ff80ff'];
+
+const allColors = [...week1Colors,...week2Colors,...week3Colors,...week4Colors];
+const heightPcts = [
+  8,12,15,18,22,26,30,
+  35,40,44,48,52,56,60,
+  64,67,70,73,76,79,82,
+  84,86,88,90,92,94,96
+];
+
+allColors.forEach((c, i) => {
+  const bar = document.createElement('div');
+  bar.className = 'pg-bar';
+  bar.style.cssText = `height:${heightPcts[i] || 90}%;background:${c};`;
+  pgContainer.appendChild(bar);
+});
+
+// ─── Heatmap ────────────────────────────────────
+const heatmapEl = document.getElementById('heatmapGrid');
+const timeBlocks = ['Morning', 'Midday', 'Afternoon', 'Evening', 'Night'];
+const dayLabels = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+// Colors for heatmap cells
+const heatColors = {
+  0: 'rgba(79,143,255,0.08)',     // rest
+  1: 'rgba(79,143,255,0.25)',     // light
+  2: 'rgba(79,143,255,0.45)',     // medium
+  3: 'rgba(79,143,255,0.7)',      // high
+  4: '#4f8fff',                   // peak
+};
+
+// [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+const heatData = {
+  'Morning':   [4, 3, 3, 4, 3, 2, 1],
+  'Midday':    [2, 2, 2, 2, 2, 1, 1],
+  'Afternoon': [4, 3, 3, 4, 3, 2, 0],
+  'Evening':   [1, 1, 1, 1, 1, 1, 0],
+  'Night':     [2, 2, 2, 3, 2, 1, 0],
+};
+
+// Header row
+dayLabels.forEach((d, i) => {
+  const el = document.createElement('div');
+  el.className = i === 0 ? 'hm-label' : 'hm-day-label';
+  el.style.color = ['','#4f8fff','#a78bfa','#ff7b35','#22d3a0','#f472b6','#fbbf24','#8fa3c8'][i] || 'var(--text3)';
+  el.textContent = d;
+  heatmapEl.appendChild(el);
+});
+
+timeBlocks.forEach(block => {
+  const label = document.createElement('div');
+  label.className = 'hm-label';
+  label.style.fontSize = '9px';
+  label.textContent = block;
+  heatmapEl.appendChild(label);
+
+  heatData[block].forEach(val => {
+    const cell = document.createElement('div');
+    cell.className = 'hm-cell';
+    cell.style.background = heatColors[val];
+    cell.style.border = val >= 3 ? '1px solid rgba(79,143,255,0.3)' : '1px solid rgba(0,0,0,0.2)';
+    if (val === 4) {
+      cell.textContent = '⚡';
+      cell.style.boxShadow = '0 0 8px rgba(79,143,255,0.4)';
+    }
+    heatmapEl.appendChild(cell);
+  });
+});
+
+// ─── Sidebar active link ──────────────────────
+const navItems = document.querySelectorAll('.nav-item');
+const sections = document.querySelectorAll('section[id]');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.getAttribute('id');
+      navItems.forEach(item => {
+        item.classList.toggle('active', item.getAttribute('href') === `#${id}`);
+      });
+    }
+  });
+}, { threshold: 0.2 });
+
+sections.forEach(s => observer.observe(s));
+</script>
+
+<style>
+@media print {
+  .sidebar, .print-btn { display: none !important; }
+  .main { margin-left: 0; }
+  .section { padding: 40px 48px; page-break-inside: avoid; }
+  body { background: #080c14; }
+}
+</style>
+</body>
+</html>

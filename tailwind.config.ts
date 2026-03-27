@@ -9,8 +9,22 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        background: "var(--bg-primary)",
+        foreground: "var(--text-primary)",
+        surface: "var(--bg-surface)",
+        accent: {
+          cyan: "var(--accent-cyan)",
+          purple: "var(--accent-purple)",
+          green: "var(--accent-green)",
+          amber: "var(--accent-amber)",
+          red: "var(--accent-red)",
+          pink: "var(--accent-pink)",
+          teal: "var(--accent-teal)",
+        },
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
       },
     },
   },

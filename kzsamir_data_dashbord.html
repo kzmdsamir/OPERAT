@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EditFlow OS — Analytics Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background: #0B0F1A;
+    font-family: 'Inter', system-ui, sans-serif;
+    color: #E6EDF3;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Grid background ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none; z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 0 24px 40px; }
+
+  /* ── Header ── */
+  .hdr {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(11,15,26,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(230,237,243,0.07);
+    padding: 16px 0;
+    margin-bottom: 28px;
+  }
+  .hdr-inner { max-width: 1400px; margin: 0 auto; padding: 0 24px; display:flex; justify-content:space-between; align-items:center; }
+  .hdr-logo { display:flex; align-items:center; gap:12px; }
+  .hdr-logo .txt { font-size:14pt; font-weight:900; background: linear-gradient(135deg,#E6EDF3,#00E5FF); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:-0.01em; }
+  .hdr-logo .sub { font-size:7.5pt; color:rgba(230,237,243,0.35); letter-spacing:0.1em; text-transform:uppercase; }
+  .hdr-right { display:flex; align-items:center; gap:16px; }
+  .hdr-date { font-family:'JetBrains Mono',monospace; font-size:8.5pt; color:rgba(230,237,243,0.35); }
+  .hdr-streak { display:flex; align-items:center; gap:6px; font-size:9pt; font-weight:700; color:#F59E0B; background:rgba(245,158,11,0.08); padding:5px 12px; border-radius:999px; border:1px solid rgba(245,158,11,0.2); }
+
+  /* ── Glow accents ── */
+  .glow-top { position:fixed; top:-60px; right:-60px; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle,rgba(0,229,255,0.08),transparent 70%); filter:blur(60px); pointer-events:none; z-index:0; }
+  .glow-bot { position:fixed; bottom:-60px; left:-60px; width:350px; height:350px; border-radius:50%; background:radial-gradient(circle,rgba(124,58,237,0.07),transparent 70%); filter:blur(60px); pointer-events:none; z-index:0; }
+
+  /* ── Section titles ── */
+  .sec-t { font-size:9.5pt; font-weight:700; color:rgba(230,237,243,0.9); margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .sec-t svg { width:14px; height:14px; }
+
+  /* ── Grid layout ── */
+  .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+
+  @media (max-width:1100px) { .grid-4 { grid-template-columns:repeat(2,1fr); } .grid-3 { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:700px) { .grid-4, .grid-3, .grid-2 { grid-template-columns:1fr; } .hdr-right .hdr-date { display:none; } }
+
+  /* ── KPI Cards ── */
+  .kpi-card {
+    background:rgba(17,24,39,0.7);
+    border:1px solid rgba(230,237,243,0.07);
+    border-radius:12px;
+    padding:20px;
+    position:relative;
+    overflow:hidden;
+    transition:border-color 0.3s;
+  }
+  .kpi-card:hover { border-color:rgba(230,237,243,0.12); }
+  .kpi-card::after {
+    content:'';
+    position:absolute; inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,0.02),transparent 50%);
+    pointer-events:none;
+  }
+  .kpi-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+  .kpi-label { font-size:8pt; font-weight:600; color:rgba(230,237,243,0.45); text-transform:uppercase; letter-spacing:0.1em; }
+  .kpi-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; }
+  .kpi-icon svg { width:16px; height:16px; }
+  .kpi-val { font-size:28pt; font-weight:900; font-family:'JetBrains Mono',monospace; line-height:1; margin-bottom:4px; }
+  .kpi-sub { font-size:7.5pt; color:rgba(230,237,243,0.35); }
+  .kpi-trend { display:flex; align-items:center; gap:4px; font-size:8pt; font-weight:600; margin-top:8px; }
+  .kpi-trend.up { color:#10B981; }
+  .kpi-trend.dn { color:#EF4444; }
+  .kpi-trend.neu { color:rgba(230,237,243,0.35); }
+
+  /* Color variants */
+  .kc-c { border-top:2px solid #00E5FF; }
+  .kc-c .kpi-icon { background:rgba(0,229,255,0.1); }
+  .kc-c .kpi-val { color:#00E5FF; }
+  .kc-p { border-top:2px solid #7C3AED; }
+  .kc-p .kpi-icon { background:rgba(124,58,237,0.1); }
+  .kc-p .kpi-val { color:#7C3AED; }
+  .kc-g { border-top:2px solid #10B981; }
+  .kc-g .kpi-icon { background:rgba(16,185,129,0.1); }
+  .kc-g .kpi-val { color:#10B981; }
+  .kc-o { border-top:2px solid #F59E0B; }
+  .kc-o .kpi-icon { background:rgba(245,158,11,0.1); }
+  .kc-o .kpi-val { color:#F59E0B; }
+  .kc-r { border-top:2px solid #EF4444; }
+  .kc-r .kpi-icon { background:rgba(239,68,68,0.1); }
+  .kc-r .kpi-val { color:#EF4444; }
+  .kc-t { border-top:2px solid #06B6D4; }
+  .kc-t .kpi-icon { background:rgba(6,182,212,0.1); }
+  .kc-t .kpi-val { color:#06B6D4; }
+
+  /* ── Chart Card ── */
+  .chart-card {
+    background:rgba(17,24,39,0.7);
+    border:1px solid rgba(230,237,243,0.07);
+    border-radius:12px;
+    padding:22px;
+    margin-bottom:14px;
+  }
+  .chart-card .cc-hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+  .chart-card .cc-title { font-size:10pt; font-weight:700; color:#E6EDF3; }
+  .chart-card .cc-sub { font-size:7.5pt; color:rgba(230,237,243,0.3); margin-top:2px; }
+  .chart-card .cc-action { font-size:8pt; font-weight:600; color:#00E5FF; background:rgba(0,229,255,0.08); border:1px solid rgba(0,229,255,0.15); padding:4px 12px; border-radius:999px; cursor:pointer; transition:all 0.2s; }
+  .chart-card .cc-action:hover { background:rgba(0,229,255,0.15); }
+
+  /* ── Progress bars ── */
+  .prog { margin-bottom:12px; }
+  .prog-hdr { display:flex; justify-content:space-between; margin-bottom:6px; }
+  .prog-lbl { font-size:8.5pt; font-weight:500; color:rgba(230,237,243,0.6); }
+  .prog-val { font-family:'JetBrains Mono',monospace; font-size:8pt; font-weight:600; }
+  .prog-bar { height:6px; background:rgba(230,237,243,0.06); border-radius:4px; overflow:hidden; }
+  .prog-fill { height:100%; border-radius:4px; transition:width 0.8s cubic-bezier(0.22,1,0.36,1); }
+
+  /* ── Tabs ── */
+  .tabs { display:flex; gap:4px; background:rgba(17,24,39,0.5); padding:4px; border-radius:10px; margin-bottom:18px; width:fit-content; }
+  .tab { padding:7px 16px; font-size:8.5pt; font-weight:600; color:rgba(230,237,243,0.4); border-radius:7px; cursor:pointer; transition:all 0.2s; border:none; background:none; }
+  .tab:hover { color:rgba(230,237,243,0.7); }
+  .tab.active { background:rgba(0,229,255,0.12); color:#00E5FF; }
+  .tab-pane { display:none; }
+  .tab-pane.active { display:block; }
+
+  /* ── Input form ── */
+  .log-form {
+    background:rgba(17,24,39,0.6);
+    border:1px solid rgba(230,237,243,0.07);
+    border-radius:12px;
+    padding:22px;
+    margin-bottom:14px;
+  }
+  .log-form h3 { font-size:10pt; font-weight:700; color:#E6EDF3; margin-bottom:4px; }
+  .log-form p { font-size:7.5pt; color:rgba(230,237,243,0.35); margin-bottom:16px; }
+  .form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:12px; }
+  .form-group { display:flex; flex-direction:column; gap:5px; }
+  .form-group label { font-size:7.5pt; font-weight:600; color:rgba(230,237,243,0.45); text-transform:uppercase; letter-spacing:0.08em; }
+  .form-group input[type="number"],
+  .form-group input[type="text"],
+  .form-group select {
+    background:rgba(11,15,26,0.8);
+    border:1px solid rgba(230,237,243,0.1);
+    border-radius:7px;
+    padding:9px 12px;
+    color:#E6EDF3;
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5pt;
+    outline:none;
+    transition:border-color 0.2s;
+    width:100%;
+  }
+  .form-group input:focus, .form-group select:focus { border-color:rgba(0,229,255,0.4); }
+  .form-group input::placeholder { color:rgba(230,237,243,0.2); }
+  .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { padding:10px 20px; border-radius:8px; font-size:9pt; font-weight:700; cursor:pointer; border:none; transition:all 0.2s; letter-spacing:0.04em; }
+  .btn-pri { background:linear-gradient(135deg,#00E5FF,#0891B2); color:#0B0F1A; }
+  .btn-pri:hover { opacity:0.9; transform:translateY(-1px); }
+  .btn-sec { background:rgba(230,237,243,0.07); color:#E6EDF3; border:1px solid rgba(230,237,243,0.1); }
+  .btn-sec:hover { background:rgba(230,237,243,0.1); }
+  .btn-del { background:rgba(239,68,68,0.1); color:#EF4444; border:1px solid rgba(239,68,68,0.2); padding:10px 14px; }
+
+  /* ── Log list ── */
+  .log-list { max-height:300px; overflow-y:auto; }
+  .log-list::-webkit-scrollbar { width:4px; }
+  .log-list::-webkit-scrollbar-track { background:transparent; }
+  .log-list::-webkit-scrollbar-thumb { background:rgba(230,237,243,0.1); border-radius:4px; }
+  .log-entry {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 14px;
+    border-bottom:1px solid rgba(230,237,243,0.04);
+    transition:background 0.15s;
+  }
+  .log-entry:hover { background:rgba(230,237,243,0.03); }
+  .log-entry:last-child { border-bottom:none; }
+  .log-info { display:flex; align-items:center; gap:10px; }
+  .log-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .log-text { font-size:8.5pt; color:rgba(230,237,243,0.7); }
+  .log-meta { display:flex; align-items:center; gap:12px; }
+  .log-date { font-family:'JetBrains Mono',monospace; font-size:7pt; color:rgba(230,237,243,0.25); }
+  .log-val { font-family:'JetBrains Mono',monospace; font-size:8.5pt; font-weight:700; min-width:50px; text-align:right; }
+  .log-del { background:none; border:none; color:rgba(239,68,68,0.4); cursor:pointer; font-size:12pt; padding:2px 6px; border-radius:4px; transition:all 0.15s; }
+  .log-del:hover { color:#EF4444; background:rgba(239,68,68,0.1); }
+
+  /* ── Weekly schedule ── */
+  .wk-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+  .wk-d { background:rgba(17,24,39,0.6); border:1px solid rgba(230,237,243,0.06); border-radius:10px; padding:14px 12px; text-align:center; transition:all 0.2s; cursor:pointer; }
+  .wk-d:hover { border-color:rgba(230,237,243,0.12); }
+  .wk-d.active { border-color:rgba(0,229,255,0.3); background:rgba(0,229,255,0.05); }
+  .wk-d .d-name { font-size:8pt; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px; }
+  .wk-d .d-tasks { font-size:7pt; color:rgba(230,237,243,0.35); line-height:1.5; }
+  .wk-d .d-count { font-size:16pt; font-weight:900; font-family:'JetBrains Mono',monospace; margin-top:6px; }
+
+  /* ── Bar chart ── */
+  .bar-chart { display:flex; align-items:flex-end; gap:8px; height:160px; padding:10px 0; }
+  .bc-bar { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .bc-fill { width:100%; border-radius:5px 5px 0 0; min-height:4px; transition:height 0.8s cubic-bezier(0.22,1,0.36,1); }
+  .bc-lbl { font-size:6.5pt; color:rgba(230,237,243,0.3); text-transform:uppercase; font-family:'JetBrains Mono',monospace; margin-top:4px; }
+  .bc-val { font-size:7.5pt; font-family:'JetBrains Mono',monospace; font-weight:700; }
+
+  /* ── Donut chart ── */
+  .donut-wrap { display:flex; align-items:center; gap:24px; }
+  .donut-svg { width:140px; height:140px; flex-shrink:0; }
+  .donut-legend { display:flex; flex-direction:column; gap:6px; }
+  .dl-item { display:flex; align-items:center; gap:8px; }
+  .dl-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .dl-text { font-size:8pt; color:rgba(230,237,243,0.6); }
+  .dl-val { font-family:'JetBrains Mono',monospace; font-size:8pt; font-weight:700; margin-left:auto; padding-left:16px; }
+
+  /* ── Table ── */
+  .data-table { width:100%; border-collapse:collapse; }
+  .data-table th { font-size:7.5pt; font-weight:700; color:rgba(230,237,243,0.35); text-transform:uppercase; letter-spacing:0.1em; padding:8px 12px; text-align:left; border-bottom:1px solid rgba(230,237,243,0.07); }
+  .data-table td { font-size:8.5pt; color:rgba(230,237,243,0.65); padding:9px 12px; border-bottom:1px solid rgba(230,237,243,0.04); }
+  .data-table tr:last-child td { border-bottom:none; }
+  .data-table tr:hover td { background:rgba(230,237,243,0.02); }
+  .table-kpi { font-family:'JetBrains Mono',monospace; font-weight:700; }
+
+  /* ── Heatmap grid ── */
+  .hm-grid { display:flex; flex-direction:column; gap:3px; }
+  .hm-row { display:flex; align-items:center; gap:6px; }
+  .hm-d-lbl { font-family:'JetBrains Mono',monospace; font-size:7pt; color:rgba(230,237,243,0.25); width:28px; text-align:right; flex-shrink:0; }
+  .hm-cells { display:flex; gap:3px; flex:1; }
+  .hm-c { flex:1; height:22px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:6.5pt; font-family:'JetBrains Mono',monospace; font-weight:700; cursor:pointer; transition:all 0.15s; }
+  .hm-c:hover { transform:scale(1.05); z-index:1; }
+  .hm-w-lbl { font-size:6.5pt; color:rgba(230,237,243,0.2); width:18px; flex-shrink:0; text-align:center; }
+
+  /* ── Alert/Toast ── */
+  .toast {
+    position:fixed; bottom:24px; right:24px; z-index:1000;
+    background:rgba(17,24,39,0.95);
+    border:1px solid rgba(0,229,255,0.2);
+    border-radius:10px;
+    padding:12px 20px;
+    font-size:9pt; font-weight:600;
+    color:#00E5FF;
+    backdrop-filter:blur(12px);
+    transform:translateY(80px);
+    opacity:0;
+    transition:all 0.3s cubic-bezier(0.22,1,0.36,1);
+    pointer-events:none;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  /* ── Section spacer ── */
+  .spacer { height:14px; }
+
+  /* ── Full-width ── */
+  .full { grid-column:1/-1; }
+
+  /* ── Divider ── */
+  .divider { height:1px; background:linear-gradient(90deg,transparent,rgba(0,229,255,0.12),transparent); margin:20px 0; }
+
+  /* ── Empty state ── */
+  .empty { text-align:center; padding:30px 20px; color:rgba(230,237,243,0.25); font-size:8.5pt; }
+  .empty svg { width:32px; height:32px; margin-bottom:8px; opacity:0.3; }
+
+  /* ── Streak badge ── */
+  .streak-fire { font-size:12pt; }
+
+  /* ── Range slider ── */
+  input[type="range"] {
+    -webkit-appearance:none; appearance:none;
+    width:100%; height:6px;
+    background:rgba(230,237,243,0.08); border-radius:4px; outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance:none; appearance:none;
+    width:16px; height:16px; border-radius:50%;
+    background:#00E5FF; cursor:pointer;
+    box-shadow:0 0 10px rgba(0,229,255,0.4);
+  }
+
+  /* ── Quick stats row ── */
+  .qstats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .qstat { background:rgba(17,24,39,0.5); border:1px solid rgba(230,237,243,0.06); border-radius:8px; padding:10px 16px; flex:1; min-width:100px; text-align:center; }
+  .qstat-v { font-size:18pt; font-weight:900; font-family:'JetBrains Mono',monospace; }
+  .qstat-l { font-size:6.5pt; color:rgba(230,237,243,0.3); text-transform:uppercase; letter-spacing:0.1em; margin-top:2px; }
+
+  /* ── Scrollable area ── */
+  .scroll-area { max-height:400px; overflow-y:auto; }
+  .scroll-area::-webkit-scrollbar { width:4px; }
+  .scroll-area::-webkit-scrollbar-track { background:transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background:rgba(230,237,243,0.1); border-radius:4px; }
+
+  /* ── Reset btn ── */
+  .reset-btn { font-size:7.5pt; color:rgba(239,68,68,0.5); background:none; border:1px solid rgba(239,68,68,0.15); border-radius:5px; padding:4px 10px; cursor:pointer; transition:all 0.2s; }
+  .reset-btn:hover { color:#EF4444; border-color:rgba(239,68,68,0.3); background:rgba(239,68,68,0.05); }
+</style>
+</head>
+<body>
+
+<div class="glow-top"></div>
+<div class="glow-bot"></div>
+
+<!-- ══════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════ -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-logo">
+      <div>
+        <div class="txt">EditFlow OS</div>
+        <div class="sub">Analytics Dashboard</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-date" id="currentDate"></div>
+      <div class="hdr-streak">
+        <span class="streak-fire">🔥</span>
+        <span id="streakCount">0</span> day streak
+      </div>
+      <button class="btn btn-sec" onclick="exportData()" style="padding:6px 14px; font-size:8pt;">Export CSV</button>
+      <button class="reset-btn" onclick="resetAll()">Reset All</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- ════ KPI SUMMARY ROW ════ -->
+  <div class="grid-4" style="margin-bottom:14px;">
+    <div class="kpi-card kc-c">
+      <div class="kpi-top">
+        <div class="kpi-label">Features Shipped</div>
+        <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+      </div>
+      <div class="kpi-val" id="kpiFeatures">0</div>
+      <div class="kpi-sub">of 30 target</div>
+      <div class="kpi-trend up" id="kpiFeaturesTrend">↑ +0 this week</div>
+    </div>
+    <div class="kpi-card kc-p">
+      <div class="kpi-top">
+        <div class="kpi-label">Portfolio Videos</div>
+        <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+      </div>
+      <div class="kpi-val" id="kpiVideos">0</div>
+      <div class="kpi-sub">of 10 target</div>
+      <div class="kpi-trend up" id="kpiVideosTrend">↑ +0 this week</div>
+    </div>
+    <div class="kpi-card kc-g">
+      <div class="kpi-top">
+        <div class="kpi-label">Posts Published</div>
+        <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+      </div>
+      <div class="kpi-val" id="kpiPosts">0</div>
+      <div class="kpi-sub">of 210 target (30d)</div>
+      <div class="kpi-trend up" id="kpiPostsTrend">↑ +0 this week</div>
+    </div>
+    <div class="kpi-card kc-o">
+      <div class="kpi-top">
+        <div class="kpi-label">AI Topics Learned</div>
+        <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div>
+      </div>
+      <div class="kpi-val" id="kpiAI">0</div>
+      <div class="kpi-sub">of 36 target</div>
+      <div class="kpi-trend up" id="kpiAITrend">↑ +0 this week</div>
+    </div>
+  </div>
+
+  <!-- ════ WEEKLY QUICK STATS ════ -->
+  <div class="qstats">
+    <div class="qstat"><div class="qstat-v" id="qsDeepHrs" style="color:#00E5FF;">0h</div><div class="qstat-l">Deep Work Hours</div></div>
+    <div class="qstat"><div class="qstat-v" id="qsBugs" style="color:#10B981;">0</div><div class="qstat-l">Bugs Fixed</div></div>
+    <div class="qstat"><div class="qstat-v" id="qsLeads" style="color:#7C3AED;">0</div><div class="qstat-l">Leads Generated</div></div>
+    <div class="qstat"><div class="qstat-v" id="qsExp" style="color:#F59E0B;">0</div><div class="qstat-l">AI Experiments</div></div>
+    <div class="qstat"><div class="qstat-v" id="qsRevenue" style="color:#EF4444;">$0</div><div class="qstat-l">Revenue</div></div>
+    <div class="qstat"><div class="qstat-v" id="qsBeta" style="color:#06B6D4;">0</div><div class="qstat-l">Beta Users</div></div>
+    <div class="qstat"><div class="qstat-v" id="qsCommits" style="color:#EC4899;">0</div><div class="qstat-l">Commits</div></div>
+    <div class="qstat"><div class="qstat-v" id="qsMins" style="color:#8B5CF6;">0m</div><div class="qstat-l">Learning Time</div></div>
+  </div>
+
+  <!-- ════ TABS ════ -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this,'tabOverview')">📊 Overview</button>
+    <button class="tab" onclick="switchTab(this,'tabProduct')">📦 Product</button>
+    <button class="tab" onclick="switchTab(this,'tabMarketing')">📱 Marketing</button>
+    <button class="tab" onclick="switchTab(this,'tabPortfolio')">🎬 Portfolio</button>
+    <button class="tab" onclick="switchTab(this,'tabAI')">🧠 AI Learning</button>
+    <button class="tab" onclick="switchTab(this,'tabRevenue')">💰 Revenue</button>
+    <button class="tab" onclick="switchTab(this,'tabLog')">📝 Daily Log</button>
+  </div>
+
+  <!-- ════ TAB: OVERVIEW ════ -->
+  <div class="tab-pane active" id="tabOverview">
+    <div class="grid-3">
+      <!-- Weekly output bar chart -->
+      <div class="chart-card full">
+        <div class="cc-hdr">
+          <div>
+            <div class="cc-title">Weekly Output by Pillar</div>
+            <div class="cc-sub">Tasks completed per day this week</div>
+          </div>
+        </div>
+        <div class="bar-chart" id="weeklyBarChart"></div>
+      </div>
+
+      <!-- Donut - time distribution -->
+      <div class="chart-card">
+        <div class="cc-hdr">
+          <div>
+            <div class="cc-title">Time Distribution</div>
+            <div class="cc-sub">This week by category</div>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" viewBox="0 0 140 140" id="donutChart">
+            <circle cx="70" cy="70" r="55" fill="none" stroke="rgba(230,237,243,0.05)" stroke-width="18"/>
+          </svg>
+          <div class="donut-legend" id="donutLegend"></div>
+        </div>
+      </div>
+
+      <!-- Productivity heatmap -->
+      <div class="chart-card">
+        <div class="cc-hdr">
+          <div>
+            <div class="cc-title">Activity Heatmap</div>
+            <div class="cc-sub">Last 4 weeks — intensity scale</div>
+          </div>
+        </div>
+        <div class="hm-grid" id="heatmapGrid"></div>
+      </div>
+
+      <!-- Progress bars -->
+      <div class="chart-card">
+        <div class="cc-title" style="margin-bottom:14px;">90-Day Progress Targets</div>
+        <div class="prog"><div class="prog-hdr"><span class="prog-lbl" style="color:#00E5FF;">📦 Product — Features</span><span class="prog-val" id="pbFeatures" style="color:#00E5FF;">0/30</span></div><div class="prog-bar"><div class="prog-fill" id="pfFeatures" style="background:linear-gradient(90deg,#00E5FF,rgba(0,229,255,0.4));"></div></div></div>
+        <div class="prog"><div class="prog-hdr"><span class="prog-lbl" style="color:#7C3AED;">🎬 Portfolio — Videos</span><span class="prog-val" id="pbVideos" style="color:#7C3AED;">0/10</span></div><div class="prog-bar"><div class="prog-fill" id="pfVideos" style="background:linear-gradient(90deg,#7C3AED,rgba(124,58,237,0.4));"></div></div></div>
+        <div class="prog"><div class="prog-hdr"><span class="prog-lbl" style="color:#10B981;">📱 Marketing — Posts</span><span class="prog-val" id="pbPosts" style="color:#10B981;">0/210</span></div><div class="prog-bar"><div class="prog-fill" id="pfPosts" style="background:linear-gradient(90deg,#10B981,rgba(16,185,129,0.4));"></div></div></div>
+        <div class="prog"><div class="prog-hdr"><span class="prog-lbl" style="color:#F59E0B;">🧠 AI Learning — Topics</span><span class="prog-val" id="pbAI" style="color:#F59E0B;">0/36</span></div><div class="prog-bar"><div class="prog-fill" id="pfAI" style="background:linear-gradient(90deg,#F59E0B,rgba(245,158,11,0.4));"></div></div></div>
+        <div class="prog"><div class="prog-hdr"><span class="prog-lbl" style="color:#EF4444;">💰 Revenue — MRR</span><span class="prog-val" id="pbRevenue" style="color:#EF4444;">$0/$500</span></div><div class="prog-bar"><div class="prog-fill" id="pfRevenue" style="background:linear-gradient(90deg,#EF4444,rgba(239,68,68,0.4));"></div></div></div>
+      </div>
+
+      <!-- Day-of-week chart -->
+      <div class="chart-card">
+        <div class="cc-title" style="margin-bottom:14px;">Output by Day of Week</div>
+        <div class="bar-chart" id="dowChart"></div>
+      </div>
+
+      <!-- Recent log entries -->
+      <div class="chart-card">
+        <div class="cc-hdr">
+          <div>
+            <div class="cc-title">Recent Activity</div>
+            <div class="cc-sub">Last 8 logged entries</div>
+          </div>
+        </div>
+        <div class="scroll-area" id="recentLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ TAB: PRODUCT ════ -->
+  <div class="tab-pane" id="tabProduct">
+    <div class="grid-2">
+      <div>
+        <div class="log-form">
+          <h3>📦 Log Product Activity</h3>
+          <p>Track features, bugs, UI screens, and commits</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="pDate"/>
+            </div>
+            <div class="form-group">
+              <label>Activity Type</label>
+              <select id="pType">
+                <option value="feature">Feature Shipped</option>
+                <option value="bug">Bug Fixed</option>
+                <option value="ui">UI Screen Built</option>
+                <option value="commit">Code Commit</option>
+                <option value="deep_hours">Deep Work Hours</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Value / Count</label>
+              <input type="number" id="pValue" placeholder="1" min="0" step="0.5"/>
+            </div>
+            <div class="form-group">
+              <label>Notes (optional)</label>
+              <input type="text" id="pNotes" placeholder="What did you ship?"/>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-pri" onclick="logProduct()">Log Entry</button>
+            <button class="btn btn-sec" onclick="logPreset('feature')">+1 Feature</button>
+            <button class="btn btn-sec" onclick="logPreset('bug')">+1 Bug</button>
+            <button class="btn btn-sec" onclick="logPreset('commit')">+1 Commit</button>
+          </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="chart-card">
+          <div class="cc-title" style="margin-bottom:12px;">Product Metrics</div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Features Shipped</span><span class="prog-val" id="mpFeatures">0 / 30</span></div><div class="prog-bar"><div class="prog-fill" id="mfFeatures" style="background:linear-gradient(90deg,#00E5FF,rgba(0,229,255,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Bugs Fixed</span><span class="prog-val" id="mpBugs">0</span></div><div class="prog-bar"><div class="prog-fill" id="mfBugs" style="background:linear-gradient(90deg,#10B981,rgba(16,185,129,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">UI Screens</span><span class="prog-val" id="mpUI">0</span></div><div class="prog-bar"><div class="prog-fill" id="mfUI" style="background:linear-gradient(90deg,#7C3AED,rgba(124,58,237,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Commits</span><span class="prog-val" id="mpCommits">0</span></div><div class="prog-bar"><div class="prog-fill" id="mfCommits" style="background:linear-gradient(90deg,#F59E0B,rgba(245,158,11,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Deep Work Hours</span><span class="prog-val" id="mpDeepHrs">0h</span></div><div class="prog-bar"><div class="prog-fill" id="mfDeepHrs" style="background:linear-gradient(90deg,#06B6D4,rgba(6,182,212,0.4));"></div></div></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="cc-hdr">
+          <div><div class="cc-title">Product Activity Log</div></div>
+          <button class="btn btn-sec" onclick="clearLog('product')" style="padding:4px 10px; font-size:7.5pt;">Clear</button>
+        </div>
+        <div class="scroll-area log-list" id="productLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ TAB: MARKETING ════ -->
+  <div class="tab-pane" id="tabMarketing">
+    <div class="grid-2">
+      <div>
+        <div class="log-form">
+          <h3>📱 Log Marketing Activity</h3>
+          <p>Track posts, followers, leads, and outreach</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="mDate"/>
+            </div>
+            <div class="form-group">
+              <label>Activity Type</label>
+              <select id="mType">
+                <option value="post">Content Post</option>
+                <option value="follower">Follower Gained</option>
+                <option value="lead">Lead Generated</option>
+                <option value="outreach">Outreach Sent</option>
+                <option value="subscriber">Email Subscriber</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Value</label>
+              <input type="number" id="mValue" placeholder="1" min="0"/>
+            </div>
+            <div class="form-group">
+              <label>Platform / Notes</label>
+              <input type="text" id="mNotes" placeholder="Twitter, LinkedIn..."/>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-pri" onclick="logMarketing()">Log Entry</button>
+            <button class="btn btn-sec" onclick="logPreset('post')">+1 Post</button>
+            <button class="btn btn-sec" onclick="logPreset('lead')">+1 Lead</button>
+            <button class="btn btn-sec" onclick="logPreset('follower')">+1 Follower</button>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="cc-title" style="margin-bottom:12px;">Marketing Metrics</div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Posts Published</span><span class="prog-val" id="mmPosts">0 / 210</span></div><div class="prog-bar"><div class="prog-fill" id="mfmPosts" style="background:linear-gradient(90deg,#10B981,rgba(16,185,129,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Followers Gained</span><span class="prog-val" id="mmFollowers">0</span></div><div class="prog-bar"><div class="prog-fill" id="mfmFollowers" style="background:linear-gradient(90deg,#7C3AED,rgba(124,58,237,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Leads Generated</span><span class="prog-val" id="mmLeads">0 / 50</span></div><div class="prog-bar"><div class="prog-fill" id="mfmLeads" style="background:linear-gradient(90deg,#F59E0B,rgba(245,158,11,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Email Subscribers</span><span class="prog-val" id="mmSubs">0</span></div><div class="prog-bar"><div class="prog-fill" id="mfmSubs" style="background:linear-gradient(90deg,#00E5FF,rgba(0,229,255,0.4));"></div></div></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="cc-hdr">
+          <div><div class="cc-title">Marketing Activity Log</div></div>
+          <button class="btn btn-sec" onclick="clearLog('marketing')" style="padding:4px 10px; font-size:7.5pt;">Clear</button>
+        </div>
+        <div class="scroll-area log-list" id="marketingLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ TAB: PORTFOLIO ════ -->
+  <div class="tab-pane" id="tabPortfolio">
+    <div class="grid-2">
+      <div>
+        <div class="log-form">
+          <h3>🎬 Log Portfolio Activity</h3>
+          <p>Track videos, case studies, and showreel updates</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="vDate"/>
+            </div>
+            <div class="form-group">
+              <label>Video Type</label>
+              <select id="vType">
+                <option value="video">Video Created</option>
+                <option value="showreel">Showreel Updated</option>
+                <option value="case_study">Case Study</option>
+                <option value="portfolio_page">Portfolio Page Update</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Title / Topic</label>
+              <input type="text" id="vTitle" placeholder="Video title or project name"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Duration (min)</label>
+              <input type="number" id="vDuration" placeholder="e.g. 3" min="0"/>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-pri" onclick="logPortfolio()">Log Entry</button>
+            <button class="btn btn-sec" onclick="logPreset('video')">+1 Video</button>
+            <button class="btn btn-sec" onclick="logPreset('case_study')">+1 Case Study</button>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="cc-title" style="margin-bottom:12px;">Portfolio Metrics</div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Videos Created</span><span class="prog-val" id="vpVideos">0 / 10</span></div><div class="prog-bar"><div class="prog-fill" id="vfmVideos" style="background:linear-gradient(90deg,#7C3AED,rgba(124,58,237,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Case Studies</span><span class="prog-val" id="vpCases">0 / 3</span></div><div class="prog-bar"><div class="prog-fill" id="vfmCases" style="background:linear-gradient(90deg,#06B6D4,rgba(6,182,212,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Showreel Updates</span><span class="prog-val" id="vpShowreel">0</span></div><div class="prog-bar"><div class="prog-fill" id="vfmShowreel" style="background:linear-gradient(90deg,#EC4899,rgba(236,72,153,0.4));"></div></div></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="cc-hdr">
+          <div><div class="cc-title">Portfolio Activity Log</div></div>
+          <button class="btn btn-sec" onclick="clearLog('portfolio')" style="padding:4px 10px; font-size:7.5pt;">Clear</button>
+        </div>
+        <div class="scroll-area log-list" id="portfolioLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ TAB: AI LEARNING ════ -->
+  <div class="tab-pane" id="tabAI">
+    <div class="grid-2">
+      <div>
+        <div class="log-form">
+          <h3>🧠 Log AI Learning</h3>
+          <p>Track AI topics, experiments, and study time</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="aDate"/>
+            </div>
+            <div class="form-group">
+              <label>Learning Type</label>
+              <select id="aType">
+                <option value="topic">AI Topic Learned</option>
+                <option value="experiment">AI Experiment Run</option>
+                <option value="automation">Automation Built</option>
+                <option value="learning_mins">Learning Time (mins)</option>
+                <option value="note">Notes Written</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Topic / Notes</label>
+              <input type="text" id="aNotes" placeholder="e.g. RAG retrieval, LangChain..."/>
+            </div>
+            <div class="form-group">
+              <label>Value</label>
+              <input type="number" id="aValue" placeholder="1" min="0"/>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-pri" onclick="logAI()">Log Entry</button>
+            <button class="btn btn-sec" onclick="logPreset('topic')">+1 Topic</button>
+            <button class="btn btn-sec" onclick="logPreset('experiment')">+1 Experiment</button>
+            <button class="btn btn-sec" onclick="logPreset('automation')">+1 Automation</button>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="cc-title" style="margin-bottom:12px;">AI Learning Metrics</div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">AI Topics Learned</span><span class="prog-val" id="aiTopics">0 / 36</span></div><div class="prog-bar"><div class="prog-fill" id="aiFM" style="background:linear-gradient(90deg,#F59E0B,rgba(245,158,11,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">AI Experiments</span><span class="prog-val" id="aiExp">0</span></div><div class="prog-bar"><div class="prog-fill" id="aiFMExp" style="background:linear-gradient(90deg,#7C3AED,rgba(124,58,237,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Automations Built</span><span class="prog-val" id="aiAuto">0</span></div><div class="prog-bar"><div class="prog-fill" id="aiFMAuto" style="background:linear-gradient(90deg,#06B6D4,rgba(6,182,212,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Learning Hours</span><span class="prog-val" id="aiHours">0h</span></div><div class="prog-bar"><div class="prog-fill" id="aiFMHours" style="background:linear-gradient(90deg,#00E5FF,rgba(0,229,255,0.4));"></div></div></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="cc-hdr">
+          <div><div class="cc-title">AI Learning Log</div></div>
+          <button class="btn btn-sec" onclick="clearLog('ai')" style="padding:4px 10px; font-size:7.5pt;">Clear</button>
+        </div>
+        <div class="scroll-area log-list" id="aiLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ TAB: REVENUE ════ -->
+  <div class="tab-pane" id="tabRevenue">
+    <div class="grid-2">
+      <div>
+        <div class="log-form">
+          <h3>💰 Log Revenue & Growth</h3>
+          <p>Track waitlist, beta users, customers, and MRR</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="rDate"/>
+            </div>
+            <div class="form-group">
+              <label>Metric Type</label>
+              <select id="rType">
+                <option value="waitlist">Waitlist Signup</option>
+                <option value="beta">Beta User</option>
+                <option value="customer">Paid Customer</option>
+                <option value="mrr">MRR Added ($)</option>
+                <option value="feedback">User Feedback</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Value</label>
+              <input type="number" id="rValue" placeholder="1" min="0"/>
+            </div>
+            <div class="form-group">
+              <label>Notes</label>
+              <input type="text" id="rNotes" placeholder="Customer name, source..."/>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-pri" onclick="logRevenue()">Log Entry</button>
+            <button class="btn btn-sec" onclick="logPreset('waitlist')">+1 Waitlist</button>
+            <button class="btn btn-sec" onclick="logPreset('beta')">+1 Beta</button>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="cc-title" style="margin-bottom:12px;">Revenue Metrics</div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Waitlist Signups</span><span class="prog-val" id="rvWaitlist">0 / 100</span></div><div class="prog-bar"><div class="prog-fill" id="rvFWaitlist" style="background:linear-gradient(90deg,#00E5FF,rgba(0,229,255,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Beta Users</span><span class="prog-val" id="rvBeta">0 / 20</span></div><div class="prog-bar"><div class="prog-fill" id="rvFBeta" style="background:linear-gradient(90deg,#7C3AED,rgba(124,58,237,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">Paid Customers</span><span class="prog-val" id="rvCustomers">0 / 5</span></div><div class="prog-bar"><div class="prog-fill" id="rvFCustomers" style="background:linear-gradient(90deg,#10B981,rgba(16,185,129,0.4));"></div></div></div>
+          <div class="prog"><div class="prog-hdr"><span class="prog-lbl">MRR ($)</span><span class="prog-val" id="rvMRR">$0 / $500</span></div><div class="prog-bar"><div class="prog-fill" id="rvFMRR" style="background:linear-gradient(90deg,#EF4444,rgba(239,68,68,0.4));"></div></div></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="cc-hdr">
+          <div><div class="cc-title">Revenue & Growth Log</div></div>
+          <button class="btn btn-sec" onclick="clearLog('revenue')" style="padding:4px 10px; font-size:7.5pt;">Clear</button>
+        </div>
+        <div class="scroll-area log-list" id="revenueLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ TAB: DAILY LOG ════ -->
+  <div class="tab-pane" id="tabLog">
+    <div class="log-form" style="margin-bottom:14px;">
+      <h3>📝 Quick Daily Log</h3>
+      <p>Log everything in one place — the master daily activity log</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="dlDate"/>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="dlCat">
+            <option value="product">📦 Product</option>
+            <option value="marketing">📱 Marketing</option>
+            <option value="portfolio">🎬 Portfolio</option>
+            <option value="ai">🧠 AI Learning</option>
+            <option value="revenue">💰 Revenue</option>
+            <option value="general">⚡ General</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quick Value</label>
+          <input type="number" id="dlValue" placeholder="1" min="0"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="dlDesc" placeholder="What did you accomplish?" style="width:100%;"/>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-pri" onclick="quickLog()">Log Activity</button>
+        <button class="btn btn-sec" onclick="logPreset('post')">+ Post</button>
+        <button class="btn btn-sec" onclick="logPreset('feature')">+ Feature</button>
+        <button class="btn btn-sec" onclick="logPreset('video')">+ Video</button>
+        <button class="btn btn-sec" onclick="logPreset('topic')">+ AI Topic</button>
+        <button class="btn btn-sec" onclick="logPreset('lead')">+ Lead</button>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="cc-hdr">
+        <div><div class="cc-title">Master Activity Log</div></div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="logFilter" onchange="renderMasterLog()" style="background:rgba(17,24,39,0.8); border:1px solid rgba(230,237,243,0.1); border-radius:6px; padding:4px 10px; color:rgba(230,237,243,0.5); font-size:8pt; outline:none;">
+            <option value="all">All Categories</option>
+            <option value="product">Product</option>
+            <option value="marketing">Marketing</option>
+            <option value="portfolio">Portfolio</option>
+            <option value="ai">AI Learning</option>
+            <option value="revenue">Revenue</option>
+          </select>
+          <button class="btn btn-sec" onclick="clearLog('master')" style="padding:4px 10px; font-size:7.5pt;">Clear</button>
+        </div>
+      </div>
+      <div class="scroll-area log-list" id="masterLog"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA STORE
+// ══════════════════════════════════════════
+const DB_KEY = 'editflow_db';
+const DEFAULTS = {
+  product: [],
+  marketing: [],
+  portfolio: [],
+  ai: [],
+  revenue: [],
+  master: [],
+  startDate: new Date().toISOString().split('T')[0]
+};
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULTS));
+  } catch(e) { return JSON.parse(JSON.stringify(DEFAULTS)); }
+}
+
+function saveData(data) {
+  localStorage.setItem(DB_KEY, JSON.stringify(data));
+}
+
+let data = loadData();
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function getToday() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function formatDate(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  const today = new Date();
+  const yd = new Date(today);
+  yd.setDate(yd.getDate() - 1);
+  if (iso === getToday()) return 'Today';
+  if (iso === yd.toISOString().split('T')[0]) return 'Yesterday';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function getWeekDates() {
+  const now = new Date();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    days.push(d.toISOString().split('T')[0]);
+  }
+  return days;
+}
+
+function getWeekNumber() {
+  const now = new Date();
+  const start = new Date(data.startDate + 'T00:00:00');
+  const diff = now - start;
+  return Math.floor(diff / (7 * 24 * 60 * 60 * 1000)) + 1;
+}
+
+function getLast4Weeks() {
+  const weeks = [];
+  const now = new Date();
+  const currentMonday = new Date(now);
+  currentMonday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  for (let w = 3; w >= 0; w--) {
+    const weekStart = new Date(currentMonday);
+    weekStart.setDate(currentMonday.getDate() - w * 7);
+    const week = [];
+    for (let d = 0; d < 7; d++) {
+      const day = new Date(weekStart);
+      day.setDate(weekStart.getDate() + d);
+      week.push(day.toISOString().split('T')[0]);
+    }
+    weeks.push(week);
+  }
+  return weeks;
+}
+
+function getWeekStart() {
+  const now = new Date();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  return monday.toISOString().split('T')[0];
+}
+
+function sumCategory(cat, field, valField) {
+  return (data[cat] || []).reduce((s, e) => {
+    if (valField) return s + (parseFloat(e[valField]) || 0);
+    return s + 1;
+  }, 0);
+}
+
+function countThisWeek(cat, field) {
+  const ws = getWeekStart();
+  return (data[cat] || []).filter(e => e.date >= ws).length;
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function catColor(cat) {
+  const m = { product:'#00E5FF', marketing:'#10B981', portfolio:'#7C3AED', ai:'#F59E0B', revenue:'#EF4444', general:'#06B6D4' };
+  return m[cat] || '#E6EDF3';
+}
+
+function catIcon(cat) {
+  const m = { product:'📦', marketing:'📱', portfolio:'🎬', ai:'🧠', revenue:'💰', general:'⚡' };
+  return m[cat] || '📌';
+}
+
+function typeLabel(cat, type) {
+  const m = {
+    product: { feature:'Feature', bug:'Bug Fix', ui:'UI Screen', commit:'Commit', deep_hours:'Deep Hours' },
+    marketing: { post:'Post', follower:'Follower', lead:'Lead', outreach:'Outreach', subscriber:'Subscriber' },
+    portfolio: { video:'Video', showreel:'Showreel', case_study:'Case Study', portfolio_page:'Portfolio Update' },
+    ai: { topic:'AI Topic', experiment:'Experiment', automation:'Automation', learning_mins:'Learning Mins', note:'Notes' },
+    revenue: { waitlist:'Waitlist', beta:'Beta User', customer:'Customer', mrr:'MRR', feedback:'Feedback' }
+  };
+  return (m[cat] && m[cat][type]) ? m[cat][type] : type;
+}
+
+// ══════════════════════════════════════════
+// TAB SWITCHING
+// ══════════════════════════════════════════
+function switchTab(btn, paneId) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(paneId).classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// LOGGING FUNCTIONS
+// ══════════════════════════════════════════
+function logEntry(cat, dateId, typeId, valueId, notesId) {
+  const date = document.getElementById(dateId).value || getToday();
+  const type = document.getElementById(typeId).value;
+  const value = parseFloat(document.getElementById(valueId).value) || 1;
+  const notes = document.getElementById(notesId) ? document.getElementById(notesId).value : '';
+
+  const entry = { date, type, value, notes, id: Date.now() };
+  data[cat].push(entry);
+  data.master.push({ ...entry, cat, id: Date.now() + 1 });
+  saveData(data);
+  updateDashboard();
+  toast('✓ Logged: ' + typeLabel(cat, type));
+}
+
+function logProduct() { logEntry('product','pDate','pType','pValue','pNotes'); }
+function logMarketing() { logEntry('marketing','mDate','mType','mValue','mNotes'); }
+function logPortfolio() {
+  const date = document.getElementById('vDate').value || getToday();
+  const type = document.getElementById('vType').value;
+  const title = document.getElementById('vTitle').value;
+  const duration = parseFloat(document.getElementById('vDuration').value) || 0;
+  data.portfolio.push({ date, type, value: duration || 1, notes: title, id: Date.now() });
+  data.master.push({ date, type, value: duration || 1, notes: title, cat:'portfolio', id: Date.now()+1 });
+  saveData(data); updateDashboard();
+  toast('✓ Logged: ' + typeLabel('portfolio', type));
+}
+
+function logAI() { logEntry('ai','aDate','aType','aValue','aNotes'); }
+function logRevenue() { logEntry('revenue','rDate','rType','rValue','rNotes'); }
+
+function quickLog() {
+  const date = document.getElementById('dlDate').value || getToday();
+  const cat = document.getElementById('dlCat').value;
+  const value = parseFloat(document.getElementById('dlValue').value) || 1;
+  const desc = document.getElementById('dlDesc').value || '';
+  const entry = { date, type: cat, value, notes: desc, id: Date.now() };
+  data[cat].push(entry);
+  data.master.push({ ...entry, id: Date.now() + 1 });
+  saveData(data); updateDashboard();
+  toast('✓ Activity logged');
+}
+
+function logPreset(type) {
+  const catMap = {
+    feature:'product', bug:'product', ui:'product', commit:'product', deep_hours:'product',
+    post:'marketing', follower:'marketing', lead:'marketing', outreach:'marketing', subscriber:'marketing',
+    video:'portfolio', showreel:'portfolio', case_study:'portfolio',
+    topic:'ai', experiment:'ai', automation:'ai', learning_mins:'ai',
+    waitlist:'revenue', beta:'revenue', customer:'revenue', mrr:'revenue'
+  };
+  const cat = catMap[type] || 'general';
+  const entry = { date: getToday(), type, value: 1, notes: '', id: Date.now() };
+  data[cat].push(entry);
+  data.master.push({ ...entry, cat, id: Date.now() + 1 });
+  saveData(data); updateDashboard();
+  toast('✓ +1 ' + typeLabel(cat, type));
+}
+
+function deleteEntry(cat, id) {
+  if (cat === 'master') {
+    const entry = data.master.find(e => e.id === id);
+    if (entry) {
+      const subCat = entry.cat;
+      data[subCat] = data[subCat].filter(e => e.id !== id);
+    }
+  }
+  data[cat === 'master' ? cat : cat] = data[cat === 'master' ? cat : cat].filter(e => e.id !== id);
+  if (cat === 'master') {
+    data.product = data.product.filter(e => e.id !== id);
+    data.marketing = data.marketing.filter(e => e.id !== id);
+    data.portfolio = data.portfolio.filter(e => e.id !== id);
+    data.ai = data.ai.filter(e => e.id !== id);
+    data.revenue = data.revenue.filter(e => e.id !== id);
+  }
+  saveData(data); updateDashboard();
+}
+
+function clearLog(cat) {
+  if (!confirm('Clear all ' + cat + ' entries?')) return;
+  if (cat === 'master') {
+    data.product = []; data.marketing = []; data.portfolio = [];
+    data.ai = []; data.revenue = []; data.master = [];
+  } else {
+    data[cat] = [];
+    data.master = data.master.filter(e => e.cat !== cat);
+  }
+  saveData(data); updateDashboard();
+  toast('✓ Log cleared');
+}
+
+// ══════════════════════════════════════════
+// RENDER LOGS
+// ══════════════════════════════════════════
+function renderLog(elId, entries, cat) {
+  const el = document.getElementById(elId);
+  if (!entries || entries.length === 0) {
+    el.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>No entries yet.<br/>Start logging your progress.</div>';
+    return;
+  }
+  const sorted = [...entries].sort((a, b) => b.id - a.id);
+  const color = catColor(cat);
+  el.innerHTML = sorted.slice(0, 50).map(e => {
+    const lbl = typeLabel(cat, e.type);
+    const note = e.notes ? `<span style="font-size:7.5pt; color:rgba(230,237,243,0.35); margin-left:6px;">${e.notes.substring(0,40)}</span>` : '';
+    const val = e.value > 1 ? `<span style="font-size:9pt; color:${color};">${e.value}</span>` : `<span style="color:${color};">●</span>`;
+    return `<div class="log-entry">
+      <div class="log-info">
+        <div class="log-dot" style="background:${color};"></div>
+        <div class="log-text">${lbl}${note}</div>
+      </div>
+      <div class="log-meta">
+        <div class="log-date">${formatDate(e.date)}</div>
+        <div class="log-val" style="color:${color};">${e.value > 1 ? e.value : ''}</div>
+        <button class="log-del" onclick="deleteEntry('${cat}',${e.id})">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMasterLog() {
+  const filter = document.getElementById('logFilter').value;
+  const entries = filter === 'all' ? data.master : data.master.filter(e => e.cat === filter);
+  renderLog('masterLog', entries, 'general');
+}
+
+// ══════════════════════════════════════════
+// WEEKLY BAR CHART
+// ══════════════════════════════════════════
+function renderWeeklyBarChart() {
+  const days = getWeekDates();
+  const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const colors = ['#00E5FF','#7C3AED','#10B981','#F59E0B','#EC4899','#06B6D4','#8B5CF6'];
+
+  const counts = days.map(d => {
+    return data.master.filter(e => e.date === d).length;
+  });
+
+  const max = Math.max(...counts, 1);
+  const el = document.getElementById('weeklyBarChart');
+  el.innerHTML = days.map((d, i) => {
+    const h = Math.max(4, (counts[i] / max) * 140);
+    const today = getToday();
+    const isToday = d === today;
+    return `<div class="bc-bar">
+      <div class="bc-val" style="color:${colors[i]};">${counts[i]}</div>
+      <div class="bc-fill" style="height:${h}px; background:${colors[i]}; ${isToday ? 'box-shadow:0 0 12px '+colors[i]+'60;' : ''}"></div>
+      <div class="bc-lbl" style="${isToday ? 'color:'+colors[i]+';font-weight:700;' : ''}">${dayNames[i]}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// DAY OF WEEK CHART
+// ══════════════════════════════════════════
+function renderDOWChart() {
+  const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const counts = [0,0,0,0,0,0,0];
+  data.master.forEach(e => {
+    const d = new Date(e.date + 'T00:00:00');
+    const dow = (d.getDay() + 6) % 7;
+    counts[dow]++;
+  });
+  const max = Math.max(...counts, 1);
+  const colors = ['#00E5FF','#7C3AED','#10B981','#F59E0B','#EC4899','#06B6D4','#8B5CF6'];
+  const el = document.getElementById('dowChart');
+  el.innerHTML = dayNames.map((name, i) => {
+    const h = Math.max(4, (counts[i] / max) * 140);
+    return `<div class="bc-bar">
+      <div class="bc-val" style="color:${colors[i]};">${counts[i]}</div>
+      <div class="bc-fill" style="height:${h}px; background:${colors[i]};"></div>
+      <div class="bc-lbl">${name}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// DONUT CHART
+// ══════════════════════════════════════════
+function renderDonut() {
+  const cats = [
+    { key: 'product', label: 'Product', color: '#00E5FF' },
+    { key: 'marketing', label: 'Marketing', color: '#10B981' },
+    { key: 'portfolio', label: 'Portfolio', color: '#7C3AED' },
+    { key: 'ai', label: 'AI Learning', color: '#F59E0B' },
+    { key: 'revenue', label: 'Revenue', color: '#EF4444' }
+  ];
+
+  const ws = getWeekStart();
+  const weekData = cats.map(c => ({
+    ...c,
+    count: data[c.key].filter(e => e.date >= ws).length
+  }));
+  const total = weekData.reduce((s, c) => s + c.count, 0) || 1;
+
+  const r = 55, cx = 70, cy = 70, circ = 2 * Math.PI * r;
+  let offset = -circ / 4;
+
+  const paths = weekData.map(c => {
+    const pct = c.count / total;
+    const len = pct * circ;
+    const path = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c.color}" stroke-width="16"
+      stroke-dasharray="${len} ${circ}"
+      stroke-dashoffset="${-offset}"
+      style="transition:all 0.8s ease;"/>`;
+    offset += len;
+    return path;
+  });
+
+  document.getElementById('donutChart').innerHTML = paths.join('');
+  document.getElementById('donutLegend').innerHTML = weekData.map(c =>
+    `<div class="dl-item">
+      <div class="dl-dot" style="background:${c.color};"></div>
+      <div class="dl-text">${c.label}</div>
+      <div class="dl-val" style="color:${c.color};">${c.count}</div>
+    </div>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════
+// HEATMAP
+// ══════════════════════════════════════════
+function renderHeatmap() {
+  const weeks = getLast4Weeks();
+  const dayNames = ['M','','','','','',''];
+  const el = document.getElementById('heatmapGrid');
+
+  let html = '<div class="hm-row"><div class="hm-d-lbl"></div><div class="hm-cells">';
+  ['W1','W2','W3','W4'].forEach(w => {
+    html += `<div class="hm-w-lbl" style="color:rgba(0,229,255,0.3); font-weight:700;">${w}</div>`;
+  });
+  html += '</div></div>';
+
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach((name, di) => {
+    html += `<div class="hm-row"><div class="hm-d-lbl">${name}</div><div class="hm-cells">`;
+    weeks.forEach(week => {
+      const date = week[di];
+      const count = data.master.filter(e => e.date === date).length;
+      const level = Math.min(4, Math.floor(count / 3));
+      const colors = ['rgba(230,237,243,0.04)','rgba(0,229,255,0.15)','rgba(0,229,255,0.35)','rgba(0,229,255,0.6)','#00E5FF'];
+      const txtColors = ['rgba(230,237,243,0.2)','rgba(0,229,255,0.7)','#0B0F1A','#0B0F1A','#0B0F1A'];
+      html += `<div class="hm-c" style="background:${colors[level]}; color:${txtColors[level]}; ${date === getToday() ? 'border:1px solid #00E5FF;' : ''}" title="${date}: ${count} entries">${count > 0 ? count : ''}</div>`;
+    });
+    html += '</div></div>';
+  });
+  el.innerHTML = html;
+}
+
+// ══════════════════════════════════════════
+// UPDATE DASHBOARD
+// ══════════════════════════════════════════
+function updateDashboard() {
+  // KPI cards
+  document.getElementById('kpiFeatures').textContent = sumCategory('product','');
+  document.getElementById('kpiVideos').textContent = sumCategory('portfolio','video');
+  document.getElementById('kpiPosts').textContent = sumCategory('marketing','post');
+  document.getElementById('kpiAI').textContent = sumCategory('ai','topic');
+
+  // Trends (this week vs last week)
+  const ws = getWeekStart();
+  const lastWeekStart = new Date(ws);
+  lastWeekStart.setDate(lastWeekStart.getDate() - 7);
+  const lws = lastWeekStart.toISOString().split('T')[0];
+
+  const featuresThisW = data.product.filter(e => e.date >= ws).length;
+  const featuresLastW = data.product.filter(e => e.date >= lws && e.date < ws).length;
+  const ftDiff = featuresThisW - featuresLastW;
+  const ftEl = document.getElementById('kpiFeaturesTrend');
+  ftEl.className = 'kpi-trend ' + (ftDiff > 0 ? 'up' : ftDiff < 0 ? 'dn' : 'neu');
+  ftEl.textContent = (ftDiff >= 0 ? '↑' : '↓') + Math.abs(ftDiff) + ' this week';
+
+  const videosThisW = data.portfolio.filter(e => e.date >= ws).length;
+  const videosLastW = data.portfolio.filter(e => e.date >= lws && e.date < ws).length;
+  const vtDiff = videosThisW - videosLastW;
+  const vtEl = document.getElementById('kpiVideosTrend');
+  vtEl.className = 'kpi-trend ' + (vtDiff > 0 ? 'up' : vtDiff < 0 ? 'dn' : 'neu');
+  vtEl.textContent = (vtDiff >= 0 ? '↑' : '↓') + Math.abs(vtDiff) + ' this week';
+
+  const postsThisW = data.marketing.filter(e => e.date >= ws && e.type === 'post').length;
+  const postsLastW = data.marketing.filter(e => e.date >= lws && e.date < ws && e.type === 'post').length;
+  const ptDiff = postsThisW - postsLastW;
+  const ptEl = document.getElementById('kpiPostsTrend');
+  ptEl.className = 'kpi-trend ' + (ptDiff > 0 ? 'up' : ptDiff < 0 ? 'dn' : 'neu');
+  ptEl.textContent = (ptDiff >= 0 ? '↑' : '↓') + Math.abs(ptDiff) + ' this week';
+
+  const aiThisW = data.ai.filter(e => e.date >= ws).length;
+  const aiLastW = data.ai.filter(e => e.date >= lws && e.date < ws).length;
+  const atDiff = aiThisW - aiLastW;
+  const atEl = document.getElementById('kpiAITrend');
+  atEl.className = 'kpi-trend ' + (atDiff > 0 ? 'up' : atDiff < 0 ? 'dn' : 'neu');
+  atEl.textContent = (atDiff >= 0 ? '↑' : '↓') + Math.abs(atDiff) + ' this week';
+
+  // Quick stats
+  const deepHrs = data.product.filter(e => e.type === 'deep_hours').reduce((s, e) => s + (parseFloat(e.value) || 0), 0);
+  const bugs = data.product.filter(e => e.type === 'bug').length;
+  const leads = data.marketing.filter(e => e.type === 'lead').length;
+  const exp = data.ai.filter(e => e.type === 'experiment').length;
+  const mrr = data.revenue.filter(e => e.type === 'mrr').reduce((s, e) => s + (parseFloat(e.value) || 0), 0);
+  const beta = data.revenue.filter(e => e.type === 'beta').length;
+  const commits = data.product.filter(e => e.type === 'commit').length;
+  const learningMins = data.ai.filter(e => e.type === 'learning_mins').reduce((s, e) => s + (parseFloat(e.value) || 0), 0);
+
+  document.getElementById('qsDeepHrs').textContent = deepHrs + 'h';
+  document.getElementById('qsBugs').textContent = bugs;
+  document.getElementById('qsLeads').textContent = leads;
+  document.getElementById('qsExp').textContent = exp;
+  document.getElementById('qsRevenue').textContent = '$' + mrr;
+  document.getElementById('qsBeta').textContent = beta;
+  document.getElementById('qsCommits').textContent = commits;
+  document.getElementById('qsMins').textContent = learningMins + 'm';
+
+  // Progress bars - Overview
+  const features = sumCategory('product','');
+  const videos = sumCategory('portfolio','video');
+  const posts = sumCategory('marketing','post');
+  const aiTopics = sumCategory('ai','topic');
+
+  document.getElementById('pbFeatures').textContent = features + '/30';
+  document.getElementById('pfFeatures').style.width = Math.min(100, (features / 30) * 100) + '%';
+  document.getElementById('pbVideos').textContent = videos + '/10';
+  document.getElementById('pfVideos').style.width = Math.min(100, (videos / 10) * 100) + '%';
+  document.getElementById('pbPosts').textContent = posts + '/210';
+  document.getElementById('pfPosts').style.width = Math.min(100, (posts / 210) * 100) + '%';
+  document.getElementById('pbAI').textContent = aiTopics + '/36';
+  document.getElementById('pfAI').style.width = Math.min(100, (aiTopics / 36) * 100) + '%';
+  document.getElementById('pbRevenue').textContent = '$' + mrr + '/$500';
+  document.getElementById('pfRevenue').style.width = Math.min(100, (mrr / 500) * 100) + '%';
+
+  // Product tab metrics
+  document.getElementById('mpFeatures').textContent = features + ' / 30';
+  document.getElementById('mfFeatures').style.width = Math.min(100, (features / 30) * 100) + '%';
+  document.getElementById('mpBugs').textContent = bugs;
+  document.getElementById('mfBugs').style.width = Math.min(100, (bugs / 50) * 100) + '%';
+  const uiCount = data.product.filter(e => e.type === 'ui').length;
+  document.getElementById('mpUI').textContent = uiCount;
+  document.getElementById('mfUI').style.width = Math.min(100, (uiCount / 50) * 100) + '%';
+  document.getElementById('mpCommits').textContent = commits;
+  document.getElementById('mfCommits').style.width = Math.min(100, (commits / 100) * 100) + '%';
+  document.getElementById('mpDeepHrs').textContent = deepHrs + 'h';
+  document.getElementById('mfDeepHrs').style.width = Math.min(100, (deepHrs / 100) * 100) + '%';
+
+  // Marketing tab metrics
+  document.getElementById('mmPosts').textContent = posts + ' / 210';
+  document.getElementById('mfmPosts').style.width = Math.min(100, (posts / 210) * 100) + '%';
+  const followers = data.marketing.filter(e => e.type === 'follower').length;
+  document.getElementById('mmFollowers').textContent = followers;
+  document.getElementById('mfmFollowers').style.width = Math.min(100, (followers / 500) * 100) + '%';
+  document.getElementById('mmLeads').textContent = leads + ' / 50';
+  document.getElementById('mfmLeads').style.width = Math.min(100, (leads / 50) * 100) + '%';
+  const subs = data.marketing.filter(e => e.type === 'subscriber').length;
+  document.getElementById('mmSubs').textContent = subs;
+  document.getElementById('mfmSubs').style.width = Math.min(100, (subs / 100) * 100) + '%';
+
+  // Portfolio tab metrics
+  document.getElementById('vpVideos').textContent = videos + ' / 10';
+  document.getElementById('vfmVideos').style.width = Math.min(100, (videos / 10) * 100) + '%';
+  const cases = data.portfolio.filter(e => e.type === 'case_study').length;
+  document.getElementById('vpCases').textContent = cases + ' / 3';
+  document.getElementById('vfmCases').style.width = Math.min(100, (cases / 3) * 100) + '%';
+  const showreels = data.portfolio.filter(e => e.type === 'showreel').length;
+  document.getElementById('vpShowreel').textContent = showreels;
+  document.getElementById('vfmShowreel').style.width = Math.min(100, (showreels / 5) * 100) + '%';
+
+  // AI tab metrics
+  document.getElementById('aiTopics').textContent = aiTopics + ' / 36';
+  document.getElementById('aiFM').style.width = Math.min(100, (aiTopics / 36) * 100) + '%';
+  document.getElementById('aiExp').textContent = exp;
+  document.getElementById('aiFMExp').style.width = Math.min(100, (exp / 20) * 100) + '%';
+  const autos = data.ai.filter(e => e.type === 'automation').length;
+  document.getElementById('aiAuto').textContent = autos;
+  document.getElementById('aiFMAuto').style.width = Math.min(100, (autos / 10) * 100) + '%';
+  document.getElementById('aiHours').textContent = Math.round(learningMins / 60 * 10) / 10 + 'h';
+  document.getElementById('aiFMHours').style.width = Math.min(100, (learningMins / 60 / 30) * 100) + '%';
+
+  // Revenue tab metrics
+  const waitlist = data.revenue.filter(e => e.type === 'waitlist').length;
+  document.getElementById('rvWaitlist').textContent = waitlist + ' / 100';
+  document.getElementById('rvFWaitlist').style.width = Math.min(100, (waitlist / 100) * 100) + '%';
+  document.getElementById('rvBeta').textContent = beta + ' / 20';
+  document.getElementById('rvFBeta').style.width = Math.min(100, (beta / 20) * 100) + '%';
+  const customers = data.revenue.filter(e => e.type === 'customer').length;
+  document.getElementById('rvCustomers').textContent = customers + ' / 5';
+  document.getElementById('rvFCustomers').style.width = Math.min(100, (customers / 5) * 100) + '%';
+  document.getElementById('rvMRR').textContent = '$' + mrr + ' / $500';
+  document.getElementById('rvFMRR').style.width = Math.min(100, (mrr / 500) * 100) + '%';
+
+  // Render charts
+  renderWeeklyBarChart();
+  renderDOWChart();
+  renderDonut();
+  renderHeatmap();
+
+  // Render log lists
+  renderLog('productLog', data.product, 'product');
+  renderLog('marketingLog', data.marketing, 'marketing');
+  renderLog('portfolioLog', data.portfolio, 'portfolio');
+  renderLog('aiLog', data.ai, 'ai');
+  renderLog('revenueLog', data.revenue, 'revenue');
+  renderMasterLog();
+
+  // Recent activity
+  const recent = [...data.master].sort((a, b) => b.id - a.id).slice(0, 8);
+  const recentEl = document.getElementById('recentLog');
+  recentEl.innerHTML = recent.map(e => {
+    const color = catColor(e.cat);
+    const lbl = typeLabel(e.cat, e.type);
+    return `<div class="log-entry">
+      <div class="log-info">
+        <div class="log-dot" style="background:${color};"></div>
+        <div class="log-text">${catIcon(e.cat)} ${lbl}</div>
+      </div>
+      <div class="log-meta">
+        <div class="log-date">${formatDate(e.date)}</div>
+        <div class="log-val" style="color:${color};">${e.value > 1 ? e.value : ''}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Streak calculation
+  updateStreak();
+}
+
+// ══════════════════════════════════════════
+// STREAK
+// ══════════════════════════════════════════
+function updateStreak() {
+  const dates = [...new Set(data.master.map(e => e.date))].sort();
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < dates.length; i++) {
+    const check = new Date(today);
+    check.setDate(today.getDate() - i);
+    const checkStr = check.toISOString().split('T')[0];
+    if (dates.includes(checkStr)) {
+      streak++;
+    } else if (i > 0) {
+      break;
+    }
+  }
+  document.getElementById('streakCount').textContent = streak;
+}
+
+// ══════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════
+function exportData() {
+  const rows = [['Date','Category','Type','Value','Notes']];
+  data.master.forEach(e => {
+    rows.push([e.date, e.cat, e.type, e.value, e.notes]);
+  });
+  const csv = rows.map(r => r.map(c => '"' + (c || '').toString().replace(/"/g,'""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'editflow_analytics_' + getToday() + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('✓ CSV exported');
+}
+
+// ══════════════════════════════════════════
+// RESET
+// ══════════════════════════════════════════
+function resetAll() {
+  if (!confirm('Reset ALL data? This cannot be undone.')) return;
+  data = JSON.parse(JSON.stringify(DEFAULTS));
+  saveData(data);
+  updateDashboard();
+  toast('✓ All data reset');
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+function init() {
+  const today = getToday();
+  const todayDisplay = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  document.getElementById('currentDate').textContent = todayDisplay;
+
+  // Set default dates
+  const setDate = id => { try { document.getElementById(id).value = today; } catch(e){} };
+  ['pDate','mDate','vDate','aDate','rDate','dlDate'].forEach(setDate);
+
+  updateDashboard();
+}
+
+function exportData() {
+  const rows = [['Date','Category','Type','Value','Notes']];
+  data.master.forEach(e => {
+    rows.push([e.date, e.cat, e.type, e.value, e.notes]);
+  });
+  const csv = rows.map(r => r.map(c => '"' + (c || '').toString().replace(/"/g,'""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'editflow_analytics_' + getToday() + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('✓ CSV exported');
+}
+
+init();
+</script>
+</body>
+</html>
